@@ -70,7 +70,7 @@ def session_results(request, sitting_pk: int):
             "sitting": sitting,
             "test": test,
             "grading_enabled": (test.get("grading") or {}).get("enabled", True),
-            "summary": data.summarize(attempts),
+            "summary": data.summarize(attempts, test.get("grading")),
             "rows": [
                 {
                     "attempt": a,
@@ -318,6 +318,7 @@ def attempt_sheet(request, pk: int):
                 "limit": attempt.max_score,
             },
             "bonus_capped": _bonus_capped(attempt, rows),
+            "can_rename": data.can_rename(request.user),
         },
     )
 
@@ -333,6 +334,25 @@ def _bonus_capped(attempt: Attempt, rows) -> bool:
         return False
     total = sum((row.points or Decimal(0) for row in rows), Decimal(0)) + attempt.bonus_points
     return total < 0 or total > attempt.max_score
+
+
+@login_required
+@require_http_methods(["POST"])
+def attempt_rename(request, pk: int):
+    """Correct the name on a result (a typo by the student). See `data.can_rename`."""
+    attempt = _attempt_or_404(request.user, pk)
+    if not data.can_rename(request.user):
+        raise Http404
+    status, sort = data.parse_results_query(request.GET)
+    back = reverse("reports:attempt", args=[attempt.pk]) + data.results_query(status, sort)
+    try:
+        changed = data.rename_taker(attempt, request.POST.get("name", ""))
+    except ValueError:
+        messages.error(request, _("The name cannot be empty."))
+        return redirect(back)
+    if changed:
+        messages.success(request, _("Name changed."))
+    return redirect(back)
 
 
 @login_required

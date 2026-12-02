@@ -4,6 +4,12 @@ Newest entry first. Keep each entry short: what changed, what was learned, what 
 
 ---
 
+## 2026-12-02 (later): Correcting names on results, distribution chart in the summary row
+
+- **Correct the name** on an attempt sheet (a student's typo): admins always; teachers when an admin ticks "Let teachers correct names on results" in /manage/settings/ (`SystemSettings.teachers_can_rename`, accounts 0003). `reports:attempt_rename` (POST) changes the field the name is shown from (`data.name_key`: "name", else the first filled field), so the results table, CSV, PDF, gradebook and live page all follow. The name as typed is kept in `Attempt.typed_name` (delivery 0006) and shown under the heading; the first typed name is kept over several corrections, and going back to it clears the record.
+- **Distribution** moved into the summary row as a small column chart on the test's own scale (`data._bands`): one bar per mark on the 12-point, five-point and custom scales (counted by the stored grade, titled "Grade distribution"), Fail / Pass, one per whole point up to 20 points (ten ranges above), ten percent bands on the percent scale. Each column shows its count above the bar and its mark under it; HTML columns with height classes `lvl-0..20` (no inline styles), one accent hue, a tooltip per column and a hidden table for screen readers; over 12 columns every other mark is hidden. The separate section with `<progress>` bars is gone.
+- 1790 tests pass.
+
 ## 2026-12-02: Theme switch, session page layout, icon actions
 
 - **Theme:** sun / moon / screen buttons next to the language ones (header on wide screens, footer on phones). The choice is a `kt_theme` cookie (`apps/core/theme.py`, `core:set_theme`, POST + redirect like the language), drawn by the server as `<html data-theme>`, so no flash and no JavaScript; "system" removes the cookie. The theme rules use `:root:where(...)` so the print sheets, which reset the colours on `:root` later, still win.

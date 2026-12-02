@@ -162,7 +162,13 @@ def test_session_summary(login, sitting, attempts):
     assert summary.median_percent == D("33.4")
     assert summary.pending_answers == 1
     assert "Ivan" in html and "Olena" in html
-    assert "<progress" in html
+    # the distribution is a small bar chart in the summary row, with a table for screen readers
+    summary_row = html[html.index('<dl class="stats">') : html.index("</dl>")]
+    assert 'class="stats-chart"' in summary_row
+    assert summary_row.count('class="dist-col"') == 10  # the test is on the percent scale
+    assert summary_row.count('class="dist-bar lvl-20"') == 2  # two bands have one attempt each
+    assert "<caption>Score distribution</caption>" in summary_row
+    assert "<progress" not in html
     assert 'style="' not in html
     assert reverse("reports:csv", args=[sitting.pk]) in html
     assert reverse("reports:attempt", args=[attempts[0].pk]) in html
@@ -170,10 +176,11 @@ def test_session_summary(login, sitting, attempts):
 
 def test_session_distribution_buckets(login, sitting, attempts):
     summary = login.get(reverse("reports:session", args=[sitting.pk])).context["summary"]
-    counts = {b["label"]: b["count"] for b in summary.distribution}
+    counts = {b["title"]: b["count"] for b in summary.distribution}
     assert counts["10–19 %"] == 1
     assert counts["50–59 %"] == 1
     assert sum(counts.values()) == 2
+    assert [b["label"] for b in summary.distribution] == [str(n) for n in range(0, 100, 10)]
 
 
 def test_item_analysis(login, sitting, attempts):

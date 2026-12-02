@@ -25,6 +25,24 @@
       <div><dt>{% trans "Average" %}</dt><dd>{% if summary.average_percent is not None %}{{ summary.average_score|numd }} / {{ summary.max_score|numd }} ({{ summary.average_percent }} %){% else %}&ndash;{% endif %}</dd></div>
       <div><dt>{% trans "Median" %}</dt><dd>{% if summary.median_percent is not None %}{{ summary.median_percent }} %{% else %}&ndash;{% endif %}</dd></div>
       <div><dt>{% trans "Waiting for review" %}</dt><dd>{{ summary.pending_answers }}</dd></div>
+      {% if summary.takers %}
+      <div class="stats-chart">
+        <dt id="dist-h">{% if summary.distribution_by_grade %}{% trans "Grade distribution" %}{% else %}{% trans "Score distribution" %}{% endif %}</dt>
+        <dd>
+          <div class="dist-chart{% if summary.distribution|length > 12 %} dist-many{% endif %}" aria-hidden="true">
+            {% for b in summary.distribution_bars %}<div class="dist-col" title="{{ b.title }}: {{ b.count }}">
+              <span class="dist-plot"><span class="dist-count">{% if b.count %}{{ b.count }}{% endif %}</span><span class="dist-bar lvl-{{ b.level }}"></span></span>
+              <span class="dist-label">{{ b.label }}</span>
+            </div>{% endfor %}
+          </div>
+          <table class="visually-hidden">
+            <caption>{% if summary.distribution_by_grade %}{% trans "Grade distribution" %}{% else %}{% trans "Score distribution" %}{% endif %}</caption>
+            <tr><th scope="col">{% if summary.distribution_by_grade %}{% trans "Grade" %}{% else %}{% trans "Score" %}{% endif %}</th><th scope="col">{% trans "Attempts" %}</th></tr>
+            {% for b in summary.distribution %}<tr><td>{{ b.title }}</td><td>{{ b.count }}</td></tr>{% endfor %}
+          </table>
+        </dd>
+      </div>
+      {% endif %}
       {% endif %}
     </dl>
     {% if summary.pending_answers and first_pending %}
@@ -34,21 +52,6 @@
     {% endif %}
     {% if not grading_enabled %}<p class="muted">{% trans "Grading is disabled for this test: answers are collected but not scored." %}</p>{% endif %}
   </section>
-
-  {% if grading_enabled and summary.takers %}
-  <section class="stack" aria-labelledby="dist-h">
-    <h2 id="dist-h">{% trans "Score distribution" %}</h2>
-    <ul class="dist">
-      {% for b in summary.distribution %}
-      <li>
-        <span class="dist-label">{{ b.label }}</span>
-        <progress class="bar" value="{{ b.count }}" max="{{ summary.distribution_max }}" aria-label="{{ b.label }}">{{ b.count }}</progress>
-        <span class="dist-count">{{ b.count }}</span>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
 
   <section class="stack" aria-labelledby="attempts-h">
     <h2 id="attempts-h">{% trans "Attempts" %}</h2>

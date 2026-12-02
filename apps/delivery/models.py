@@ -76,6 +76,8 @@ class Attempt(models.Model):
     # Counted by apps.grading.service.grade_attempt; the total never leaves 0..max_score.
     bonus_points = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     bonus_note = models.CharField(max_length=500, blank=True)
+    # The name as the student typed it, kept when a teacher corrects it (empty: never corrected).
+    typed_name = models.CharField(max_length=200, blank=True)
 
     # Denormalized totals: only ever written by apps.grading.service
     score = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)

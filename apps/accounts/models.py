@@ -32,6 +32,8 @@ class SystemSettings(models.Model):
     # Self-registration of teachers (plan §14): off by default, needs the invite code when on.
     allow_registration = models.BooleanField(default=False)
     registration_code = models.CharField(max_length=64, blank=True)
+    # Teachers may correct the name on a result (typos); admins always can.
+    teachers_can_rename = models.BooleanField(default=False)
 
     class Meta:
         verbose_name_plural = "system settings"

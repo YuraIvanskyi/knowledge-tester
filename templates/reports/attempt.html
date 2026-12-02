@@ -28,6 +28,18 @@
 
   <header class="sheet-head stack-sm">
     <h1>{{ name }}</h1>
+    {% if attempt.typed_name %}<p class="muted typed-name">{% trans "Name as the student typed it" %}: {{ attempt.typed_name }}</p>{% endif %}
+    {% if can_rename %}
+    <details class="rename no-print">
+      <summary>{% trans "Correct the name" %}</summary>
+      <form method="post" action="{% url 'reports:attempt_rename' attempt.pk %}{{ results_qs }}" class="row rename-form">
+        {% csrf_token %}
+        <label class="visually-hidden" for="rename-name">{% trans "Name" %}</label>
+        <input id="rename-name" type="text" name="name" maxlength="200" required value="{{ name }}">
+        <button type="submit" class="btn btn-primary">{% trans "Save name" %}</button>
+      </form>
+    </details>
+    {% endif %}
     <p class="muted">{{ test.title }}{% if sitting.title and sitting.title != test.title %} &middot; {{ sitting.title }}{% endif %} &middot; {% trans "revision" %} {{ sitting.revision.number }} &middot; {% trans "session" %} <span class="mono">{{ sitting.code }}</span> &middot; {% trans "Attempt" %} <span class="mono">{{ attempt.token|stringformat:"s"|slice:":4"|upper }}</span></p>
     {% if voided %}<p class="alert alert-warn">{% trans "This attempt was cancelled. It does not count in the results and cannot be reviewed." %}</p>{% endif %}
     <dl class="taker">

@@ -5,12 +5,13 @@ from __future__ import annotations
 import statistics
 from collections import Counter
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 from django.utils.translation import gettext as _
 
 from apps.delivery.models import Answer, Attempt
 from apps.exchange import variants as test_variants
+from apps.grading import scales
 
 FINISHED = (Attempt.Status.SUBMITTED, Attempt.Status.AUTO_SUBMITTED)
 CHOICE_TYPES = ("single_choice", "multiple_choice", "choose_n")
@@ -28,6 +29,50 @@ def taker_name(attempt: Attempt) -> str:
         if str(value).strip():
             return str(value).strip()
     return _("(no name)")
+
+
+NAME_MAX = 200  # as on the start form
+
+
+def name_key(attempt: Attempt) -> str:
+    """The taker field that `taker_name` shows: "name", else the first filled field."""
+    taker = attempt.taker or {}
+    if str(taker.get("name") or "").strip():
+        return "name"
+    for key, value in taker.items():
+        if str(value).strip():
+            return key
+    return "name"
+
+
+def can_rename(user) -> bool:
+    """Correcting a name on a result: admins always, teachers when an admin allows it in
+    /manage/settings/. Which results a user may touch at all is `can_view_sitting`."""
+    from apps.accounts.models import SystemSettings
+
+    if not (user.is_authenticated and user.is_active):
+        return False
+    return user.is_admin_role or SystemSettings.load().teachers_can_rename
+
+
+def rename_taker(attempt: Attempt, new_name: str) -> bool:
+    """Put a corrected name on the attempt. The name as the student typed it is kept in
+    `typed_name` (the first time only); going back to it clears the record. False when the
+    name does not change."""
+    new_name = " ".join((new_name or "").split())[:NAME_MAX]
+    if not new_name:
+        raise ValueError("empty name")
+    key = name_key(attempt)
+    taker = dict(attempt.taker or {})
+    current = str(taker.get(key) or "")
+    if new_name == current:
+        return False
+    original = attempt.typed_name or current
+    taker[key] = new_name
+    attempt.taker = taker
+    attempt.typed_name = "" if new_name == original else original
+    attempt.save(update_fields=["taker", "typed_name"])
+    return True
 
 
 def can_view_sitting(user, sitting) -> bool:
@@ -258,9 +303,73 @@ class Summary:
     pending_attempts: int = 0
     distribution: list[dict] = field(default_factory=list)
     distribution_max: int = 1
+    distribution_by_grade: bool = False  # bars per mark (or pass / fail), not per score
+
+    @property
+    def distribution_bars(self) -> list[dict]:
+        """The bands with the height of their bar in steps of 5 % (CSS classes lvl-0..lvl-20,
+        so the chart needs no inline styles)."""
+        top = max(self.distribution_max, 1)
+        return [
+            {**band, "level": max(round(band["count"] * 20 / top), 1 if band["count"] else 0)}
+            for band in self.distribution
+        ]
 
 
-def summarize(attempts: list[Attempt]) -> Summary:
+POINT_BARS_MAX = 20  # up to this many points, one bar per point; above, ten point ranges
+
+
+def _bands(grading: dict | None, scored: list[Attempt]):
+    """Empty bands of the score distribution on the test's own scale, lowest first, and the
+    function that gives the band key of an attempt. A band has `key`, `label` (under its bar)
+    and `title` (tooltip and table)."""
+    grading = grading or {}
+    scale = grading.get("scale") or "percent"
+    thresholds = grading.get("thresholds")
+
+    def by_grade(attempt):  # the label stored when the attempt was graded
+        return attempt.grade
+
+    def plain(labels):
+        return [{"key": label, "label": label, "title": label} for label in labels]
+
+    if scale == "ua_12":
+        return plain([str(m) for m in range(1, 13)]), by_grade
+    if scale == "five_point" or (scale == "custom" and thresholds):
+        rows = thresholds or scales.DEFAULT_FIVE_POINT
+        ordered = sorted(rows, key=lambda t: Decimal(str(t["min_percent"])))
+        return plain([str(t["label"]) for t in ordered]), by_grade
+    if scale == "pass_fail":
+        bands = [
+            {"key": "Fail", "label": _("Fail"), "title": _("Fail")},
+            {"key": "Pass", "label": _("Pass"), "title": _("Pass")},
+        ]
+        return bands, by_grade
+    if scale == "points":
+        top = max((a.max_score for a in scored), default=Decimal(0))
+        top = int(top.to_integral_value(ROUND_CEILING))
+        if top <= POINT_BARS_MAX:
+            bands = [{"key": n, "label": str(n), "title": str(n)} for n in range(top + 1)]
+            return bands, lambda a: int(a.score)  # whole points, rounded down
+        width = -(-top // 10)  # ten ranges, the last one up to the maximum
+        bands = []
+        for i in range(10):
+            low = i * width
+            if low > top:
+                break
+            high = top if i == 9 else min(low + width - 1, top)
+            bands.append({"key": i, "label": str(low), "title": f"{low}–{high}"})
+        last = len(bands) - 1
+        return bands, lambda a: min(int(a.score) // width, last)
+    # percent, and a custom scale without its own table
+    bands = [
+        {"key": i, "label": str(i * 10), "title": f"{i * 10}–{i * 10 + 9 if i < 9 else 100} %"}
+        for i in range(10)
+    ]
+    return bands, lambda a: min(int(a.percent // 10), 9)
+
+
+def summarize(attempts: list[Attempt], grading: dict | None = None) -> Summary:
     finished = [a for a in attempts if a.status in FINISHED]
     scored = [a for a in finished if a.score is not None and a.percent is not None]
     summary = Summary(takers=len(finished))
@@ -278,13 +387,11 @@ def summarize(attempts: list[Attempt]) -> Summary:
             one, rounding=ROUND_HALF_UP
         )
         summary.max_score = scored[0].max_score
-    buckets = [0] * 10
-    for a in scored:
-        buckets[min(int(a.percent // 10), 9)] += 1
-    for i, count in enumerate(buckets):
-        low, high = i * 10, (i + 1) * 10 - 1 if i < 9 else 100
-        summary.distribution.append({"label": f"{low}–{high} %", "count": count})
-    summary.distribution_max = max(max(buckets), 1)
+    bands, key_of = _bands(grading, scored)
+    summary.distribution_by_grade = bands[0]["key"] != 0
+    counts = Counter(key_of(a) for a in scored)
+    summary.distribution = [{**band, "count": counts.get(band["key"], 0)} for band in bands]
+    summary.distribution_max = max([1, *(b["count"] for b in summary.distribution)])
     return summary
 
 

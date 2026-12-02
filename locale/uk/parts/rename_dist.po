@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Let teachers correct names on results"
+msgstr "Дозволити вчителям виправляти імена в результатах"
+
+msgid "For typos in the name a student typed. The name as typed stays on the result sheet. Admins can always do this."
+msgstr "Для описок в імені, яке ввів учень. Ім’я в тому вигляді, як його ввели, залишається на аркуші результату. Адміністратори можуть робити це завжди."
+
+msgid "The name cannot be empty."
+msgstr "Ім’я не може бути порожнім."
+
+msgid "Name changed."
+msgstr "Ім’я змінено."
+
+msgid "Name as the student typed it"
+msgstr "Ім’я, як його ввів учень"
+
+msgid "Correct the name"
+msgstr "Виправити ім’я"
+
+msgid "Save name"
+msgstr "Зберегти ім’я"
+
+msgid "Grade distribution"
+msgstr "Розподіл оцінок"

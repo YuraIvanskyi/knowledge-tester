@@ -107,6 +107,7 @@ ARGS: dict[str, dict[str, str]] = {
     "reports:session_pdf": {"sitting_pk": "sitting"},
     "reports:attempt": {"pk": "attempt"},
     "reports:attempt_void": {"pk": "attempt"},
+    "reports:attempt_rename": {"pk": "attempt"},
     "reports:attempt_pdf": {"pk": "attempt"},
 }
 

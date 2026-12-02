@@ -180,11 +180,12 @@ class ResetPasswordForm(PasswordChoiceMixin, forms.Form):
 class SettingsForm(forms.ModelForm):
     class Meta:
         model = SystemSettings
-        fields = ["school_name", "allow_registration", "registration_code"]
+        fields = ["school_name", "allow_registration", "registration_code", "teachers_can_rename"]
         labels = {
             "school_name": _("School name"),
             "allow_registration": _("Let teachers register themselves"),
             "registration_code": _("Invite code"),
+            "teachers_can_rename": _("Let teachers correct names on results"),
         }
         help_texts = {
             "school_name": _("Kept for later use, for example in printed sheets."),
@@ -194,6 +195,10 @@ class SettingsForm(forms.ModelForm):
             ),
             "registration_code": _(
                 "People must type this code to register. Share it only with colleagues."
+            ),
+            "teachers_can_rename": _(
+                "For typos in the name a student typed. The name as typed stays on the result "
+                "sheet. Admins can always do this."
             ),
         }
 

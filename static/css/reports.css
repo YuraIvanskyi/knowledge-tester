@@ -1,12 +1,13 @@
 /* Results pages (screen). Uses the tokens from base.css. */
 
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin: 0;
 }
 .stats > div {
+  flex: 1 1 8rem;
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -23,34 +24,156 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Score distribution: server-rendered <progress> bars, no inline styles */
-
-.dist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* The summary row: metric cards, then the score distribution as a small bar chart on the
+   test's own scale (data._bands): one column per mark or band, its count above the bar and the
+   mark under it; one accent hue; the bar height is a class lvl-0..lvl-20 (5 % steps). */
+.stats > .stats-chart {
+  flex: 2 1 16rem;
 }
-.dist li {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr 2.5rem;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 1.75rem;
-  font-variant-numeric: tabular-nums;
+.dist-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.dist-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.dist-plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 4rem;
+  padding-top: 1rem;
+  border-bottom: 1px solid var(--muted);
 }
 .dist-count {
-  text-align: right;
+  flex: none;
+  text-align: center;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
-.bar {
-  width: 100%;
-  height: 0.9rem;
-  accent-color: var(--accent);
+.dist-bar {
+  flex: none;
+  display: block;
+  margin-inline: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.dist-label {
+  padding-top: 2px;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* More than 12 columns (a points scale): every other mark under the bars, so they do not
+   collide; the tooltip and the table still name every band */
+.dist-many .dist-col:nth-child(even) .dist-label {
+  visibility: hidden;
+}
+.dist-col:hover .dist-bar {
+  background: var(--text);
+}
+.dist-col:hover .dist-label {
+  color: var(--text);
+}
+.lvl-0 {
+  height: 0%;
+}
+.lvl-1 {
+  height: 5%;
+}
+.lvl-2 {
+  height: 10%;
+}
+.lvl-3 {
+  height: 15%;
+}
+.lvl-4 {
+  height: 20%;
+}
+.lvl-5 {
+  height: 25%;
+}
+.lvl-6 {
+  height: 30%;
+}
+.lvl-7 {
+  height: 35%;
+}
+.lvl-8 {
+  height: 40%;
+}
+.lvl-9 {
+  height: 45%;
+}
+.lvl-10 {
+  height: 50%;
+}
+.lvl-11 {
+  height: 55%;
+}
+.lvl-12 {
+  height: 60%;
+}
+.lvl-13 {
+  height: 65%;
+}
+.lvl-14 {
+  height: 70%;
+}
+.lvl-15 {
+  height: 75%;
+}
+.lvl-16 {
+  height: 80%;
+}
+.lvl-17 {
+  height: 85%;
+}
+.lvl-18 {
+  height: 90%;
+}
+.lvl-19 {
+  height: 95%;
+}
+.lvl-20 {
+  height: 100%;
 }
 
 /* Attempt sheet */
 
 .sheet-head h1 {
   margin-bottom: 0;
+}
+/* Correcting the name (a typo by the student) */
+.typed-name {
+  margin: 0;
+}
+.rename > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  list-style: none;
+}
+.rename > summary::-webkit-details-marker {
+  display: none;
+}
+.rename-form input {
+  flex: 1 1 16rem;
+  width: auto;
+  max-width: 28rem;
 }
 .taker {
   display: flex;
@@ -228,7 +351,6 @@
     min-height: 44px;
   }
   .stats {
-    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-2);
   }
   .stats > div {
@@ -236,10 +358,6 @@
   }
   .stats dd {
     font-size: var(--fs-lg);
-  }
-  .dist li {
-    min-height: 1.2rem;
-    gap: var(--space-2);
   }
   .page-head {
     margin-bottom: 0;
