@@ -107,7 +107,9 @@ def test_css_has_no_remote_imports_or_fonts():
 
 
 def test_base_css_stays_small():
-    assert (STATIC_DIR / "css" / "base.css").stat().st_size < 15 * 1024
+    # Counted with LF line ends, so a Windows (CRLF) checkout measures the same as git does.
+    data = (STATIC_DIR / "css" / "base.css").read_bytes().replace(b"\r\n", b"\n")
+    assert len(data) < 15 * 1024
 
 
 @pytest.mark.parametrize(

@@ -167,6 +167,7 @@ textarea[name="text"] {
 
 @media print {
   :root {
+    color-scheme: light;
     --bg: #fff;
     --surface: #fff;
     --text: #000;

@@ -1,0 +1,6 @@
+{% load i18n ui %}<form class="theme-switch theme-switch-{{ where }}" method="post" action="{% url 'core:set_theme' %}" aria-label="{% trans 'Colour theme' %}">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="theme" value="light" title="{% trans 'Light theme' %}" aria-label="{% trans 'Light theme' %}"{% if ui_theme == "light" %} aria-current="true"{% endif %}>{% icon "sun" %}</button>
+  <button type="submit" name="theme" value="dark" title="{% trans 'Dark theme' %}" aria-label="{% trans 'Dark theme' %}"{% if ui_theme == "dark" %} aria-current="true"{% endif %}>{% icon "moon" %}</button>
+  <button type="submit" name="theme" value="system" title="{% trans 'Same as the device' %}" aria-label="{% trans 'Same as the device' %}"{% if ui_theme != "light" and ui_theme != "dark" %} aria-current="true"{% endif %}>{% icon "monitor" %}</button>
+</form>

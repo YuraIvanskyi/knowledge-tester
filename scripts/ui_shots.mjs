@@ -176,6 +176,6 @@ export async function login(page, user, password) {
   await page.act(
     `document.querySelector('[name=username]').value=${JSON.stringify(user)};` +
       `document.querySelector('[name=password]').value=${JSON.stringify(password)};` +
-      `document.querySelector('form[method=post]:not(.lang-switch)').submit()`
+      `document.querySelector('form[method=post]:not(.lang-switch):not(.theme-switch)').submit()`
   );
 }

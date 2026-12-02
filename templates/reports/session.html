@@ -64,7 +64,7 @@
       <button class="btn" type="submit">{% trans "Apply" %}</button>
     </form>
     {% if rows %}
-    <table class="table table-compact results-table">
+    <table class="table table-compact results-table attempts-table">
       <thead>
         <tr>
           <th scope="col"{% if columns.name.aria %} aria-sort="{{ columns.name.aria }}"{% endif %}><a href="?sort={{ columns.name.next }}&amp;status={{ status }}">{% trans "Name" %}{% if columns.name.arrow %} <span aria-hidden="true">{{ columns.name.arrow }}</span>{% endif %}</a></th>
@@ -76,7 +76,6 @@
           <th scope="col" class="num"{% if columns.score.aria %} aria-sort="{{ columns.score.aria }}"{% endif %}><a href="?sort={{ columns.score.next }}&amp;status={{ status }}">{% trans "Score" %}{% if columns.score.arrow %} <span aria-hidden="true">{{ columns.score.arrow }}</span>{% endif %}</a></th>
           <th scope="col">{% trans "Grade" %}</th>
           {% endif %}
-          <th scope="col"><span class="visually-hidden">{% trans "Open" context "action" %}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -91,7 +90,6 @@
           <td class="num" data-label="{% trans 'Score' %}">{% if r.attempt.score is not None %}{{ r.attempt.score|numd }} / {{ r.attempt.max_score|numd }}{% if r.attempt.percent is not None %} ({{ r.attempt.percent }} %){% endif %}{% if r.attempt.bonus_points and r.attempt.status != "voided" %} <span class="muted bonus-mark" title="{% trans 'Extra points' %}: {{ r.attempt.bonus_points|signed }}{% if r.attempt.bonus_note %} · {{ r.attempt.bonus_note }}{% endif %}">({{ r.attempt.bonus_points|signed }})</span>{% endif %}{% if r.attempt.pending_reviews and r.attempt.status != "voided" %}<span class="status-warn" aria-hidden="true"> *</span><span class="visually-hidden"> {% trans "provisional" %}</span>{% endif %}{% else %}&ndash;{% endif %}</td>
           <td data-label="{% trans 'Grade' %}">{% if r.attempt.grade %}{{ r.attempt.grade|grade_text }}{% else %}&ndash;{% endif %}</td>
           {% endif %}
-          <td class="cell-actions"><a class="link-tap" href="{% url 'reports:attempt' r.attempt.pk %}{{ sheet_qs }}">{% trans "Open" context "action" %}</a></td>
         </tr>
         {% endfor %}
       </tbody>

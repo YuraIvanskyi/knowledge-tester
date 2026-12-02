@@ -4,6 +4,15 @@ Newest entry first. Keep each entry short: what changed, what was learned, what 
 
 ---
 
+## 2026-12-02: Theme switch, session page layout, icon actions
+
+- **Theme:** sun / moon / screen buttons next to the language ones (header on wide screens, footer on phones). The choice is a `kt_theme` cookie (`apps/core/theme.py`, `core:set_theme`, POST + redirect like the language), drawn by the server as `<html data-theme>`, so no flash and no JavaScript; "system" removes the cookie. The theme rules use `:root:where(...)` so the print sheets, which reset the colours on `:root` later, still win.
+- **Session page:** the live counters moved into the join grid, under the code and the link (one per line on wide screens, three in a row on phones); the QR is a little bigger (36rem / 56vmin); the takers table now comes after the time and session buttons.
+- **Sticky header** on staff pages (`topbar-sticky`, signed-in users); not on student pages or in presentation mode (`{% block topbar_class %}`).
+- **Icon actions:** the session and test lists use `{% icon_link %}` (`apps/core/templatetags/ui.py`, inline SVG, styles in `static/css/actions.css`): tooltip on hover and focus, the label written next to the icon on phones. Tests got edit, preview, export and delete next to "open session".
+- **Results:** a click anywhere on an attempt row opens the sheet (the name link covers the row); the "Open" column is gone.
+- `base.css` size budget is now measured with LF line ends (a CRLF checkout added ~0.7 KB). `ui_shots.mjs` login skips the theme form. 1770 tests pass.
+
 ## 2026-11-24 (later): Extra points, and the old timer details fixed
 
 - **Extra points** (asked for after the wave): `Attempt.bonus_points` and `bonus_note` (migration 0005). The teacher fills "Extra points" and "What for" at the bottom of a finished attempt's sheet (one Save with the review; a reason is required for any non-zero value; steps of 0.5; negative = a deduction; not for cancelled, unfinished or ungraded work). `grade_test(..., bonus=)` adds them and keeps the total within 0 and the maximum, so percent and grade stay on the scale and the gradebook and profile need no change. Shown on the sheet (with "included in the score" or the cap explained), as "(+2)" in the results table, in two CSV columns, on the PDF sheet and on the student's result page when the test shows the score.

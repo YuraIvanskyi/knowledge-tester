@@ -6,6 +6,7 @@
 }
 
 :root {
+  color-scheme: light;
   --bg: #fff;
   --surface: #fff;
   --text: #000;

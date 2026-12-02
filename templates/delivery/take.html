@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{{ sitting.title|default:test.title }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}">{% endblock %}
-{% block nav %}{% endblock %}
+{% block nav %}{% endblock %}{% block topbar_class %}{% endblock %}
 {% block content %}
 <div class="taker" lang="{{ test.language|default:'en' }}">
   {% if preview %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static ui %}
 {% block title %}{% trans "Sessions" %} - Knowledge Tester{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}"><link rel="stylesheet" href="{% static 'css/sessions.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}"><link rel="stylesheet" href="{% static 'css/sessions.css' %}"><link rel="stylesheet" href="{% static 'css/actions.css' %}">{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{% trans "Sessions" %}</h1>
@@ -27,7 +27,12 @@
           <td data-label="{% trans 'Code' %}" class="mono">{{ s.code }}</td>
           <td data-label="{% trans 'Status' %}">{% if s.status == "open" %}<span class="status-ok">{% trans "Open" %}</span>{% else %}<span class="muted">{% trans "Closed" %}</span>{% endif %}</td>
           <td data-label="{% trans 'Attempts' %}" class="num">{{ s.attempt_count }}</td>
-          <td class="cell-actions"><a href="{% url 'delivery:share' s.pk %}">{% trans "Share" %}</a> &middot; <a href="{% url 'reports:session' s.pk %}">{% trans "Results" %}</a> &middot; <a href="{% url 'delivery:link' s.pk %}">{% trans "Link to students" %}</a> &middot; <a href="{% url 'delivery:delete' s.pk %}">{% trans "Delete" %}</a></td>
+          <td class="cell-actions"><div class="icon-actions">
+            {% url 'delivery:share' s.pk as u %}{% trans "Share" as t %}{% icon_link u "qr" t %}
+            {% url 'reports:session' s.pk as u %}{% trans "Results" as t %}{% icon_link u "results" t %}
+            {% url 'delivery:link' s.pk as u %}{% trans "Link to students" as t %}{% icon_link u "link-students" t %}
+            {% url 'delivery:delete' s.pk as u %}{% trans "Delete" as t %}{% icon_link u "delete" t danger=True %}
+          </div></td>
         </tr>
       {% endfor %}
     </tbody>

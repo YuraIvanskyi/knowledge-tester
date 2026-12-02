@@ -1,0 +1,90 @@
+/* Row actions as icon links (session and test lists), from the icon_link tag in
+   apps/core/templatetags/ui.py. Uses the tokens from base.css. */
+
+.icon {
+  flex: none;
+  vertical-align: middle;
+}
+.icon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.icon-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.icon-link:hover {
+  border-color: var(--border);
+  background: var(--bg);
+  color: var(--accent);
+}
+.icon-link-danger,
+.icon-link-danger:hover {
+  color: var(--bad);
+}
+.icon-link-danger:hover {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+@media (min-width: 640px) {
+  .icon-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .icon-link {
+    padding: 0;
+  }
+  .icon-link .icon-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .icon-link::after {
+    content: attr(data-tip);
+    content: attr(data-tip) / "";
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    z-index: 5;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  /* the last one sits at the right edge of the table: keep its tooltip inside the page */
+  .icon-link:last-child::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .icon-link:hover::after,
+  .icon-link:focus-visible::after {
+    visibility: visible;
+    opacity: 1;
+  }
+}

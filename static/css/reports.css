@@ -191,6 +191,23 @@
   min-width: 44px;
 }
 
+/* Attempts: the name is the link to the sheet, and its click area covers the whole row (card on
+   phones), so a click anywhere on a row opens that attempt */
+.attempts-table tbody tr {
+  position: relative;
+}
+.attempts-table tbody tr:hover {
+  background: var(--bg);
+}
+.attempts-table tbody tr:hover .row-link {
+  text-decoration: underline;
+}
+.attempts-table .row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
 /* Phones: the two result tables become short cards (the base card pattern, tightened) */
 
 @media (max-width: 639px) {
@@ -205,19 +222,10 @@
   .table.table-compact.results-table td.cell-title {
     padding-top: 0;
   }
-  /* The name is the link to the sheet; its tap area is the whole card. */
   .table.table-compact.results-table td.cell-title .row-link {
     display: flex;
     align-items: center;
     min-height: 44px;
-  }
-  .table.table-compact.results-table td.cell-title .row-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .table.table-compact.results-table td.cell-actions {
-    display: none;
   }
   .stats {
     grid-template-columns: repeat(2, 1fr);

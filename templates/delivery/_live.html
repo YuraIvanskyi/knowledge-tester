@@ -1,0 +1,11 @@
+{% load i18n %}<section class="live" aria-label="{% trans 'Live counters' %}">
+  <dl class="counters">
+    <div><dt>{% trans "Joined" %}</dt><dd id="c-joined">{{ stats.joined }}</dd></div>
+    <div><dt>{% trans "In progress" %}</dt><dd id="c-progress">{{ stats.in_progress }}</dd></div>
+    <div><dt>{% trans "Submitted" %}</dt><dd id="c-submitted">{{ stats.submitted }}</dd></div>
+  </dl>
+  {% if not present %}
+    <div class="share-metas"><p class="share-meta"><a href="{% url 'delivery:share' sitting.pk %}">{% trans "Refresh" %}</a> <span class="muted">({% trans "updates itself every 5 seconds" %})</span></p>
+    <p class="share-meta">{% blocktrans with linked=stats.linked joined=stats.joined %}{{ linked }} of {{ joined }} linked to students.{% endblocktrans %}</p></div>
+  {% endif %}
+</section>

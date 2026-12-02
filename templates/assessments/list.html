@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static ui %}
 {% block title %}{% trans "Tests" %} - Knowledge Tester{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/assessments.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/assessments.css' %}"><link rel="stylesheet" href="{% static 'css/actions.css' %}">{% endblock %}
 {% block content %}
 <div class="stack">
   <div class="page-head">
@@ -33,7 +33,13 @@
           <td data-label="{% trans 'Status' %}">{{ t.get_status_display }}{% if t.has_unpublished_changes and t.status == 'published' %} ({% trans "unpublished changes" %}){% endif %}</td>
           <td data-label="{% trans 'Questions' %}" class="num">{{ t.question_count }}{% if t.variant_count %} <span class="muted">&times; {{ t.variant_count }}</span>{% endif %}</td>
           <td data-label="{% trans 'Updated' %}">{{ t.updated_at|date:"SHORT_DATE_FORMAT" }}</td>
-          <td class="cell-actions">{% if t.status == 'published' and t.latest_revision_pk %}<a class="link-tap" href="{% url 'delivery:create' t.latest_revision_pk %}">{% trans "Open session" %}</a>{% endif %}</td>
+          <td class="cell-actions"><div class="icon-actions">
+            {% if t.status == 'published' and t.latest_revision_pk %}{% url 'delivery:create' t.latest_revision_pk as u %}{% trans "Open session" as l %}{% icon_link u "play" l %}{% endif %}
+            {% url 'assessments:detail' t.pk as u %}{% trans "Edit" as l %}{% icon_link u "edit" l %}
+            {% url 'assessments:preview' t.pk as u %}{% trans "Preview" as l %}{% icon_link u "eye" l %}
+            {% url 'assessments:export' t.pk as u %}{% trans "Export JSON" as l %}{% icon_link u "download" l %}
+            {% url 'assessments:delete' t.pk as u %}{% trans "Delete" as l %}{% icon_link u "delete" l danger=True %}
+          </div></td>
         </tr>
       {% endfor %}
       </tbody>

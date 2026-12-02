@@ -2,6 +2,7 @@
 {% load i18n static %}
 {% block title %}{{ sitting.title|default:sitting.code }} - Knowledge Tester{% endblock %}
 {% block nav %}{% if not present %}{{ block.super }}{% endif %}{% endblock %}
+{% block topbar_class %}{% if not present %}{{ block.super }}{% endif %}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}"><link rel="stylesheet" href="{% static 'css/sessions.css' %}">{% endblock %}
 {% block content %}
 <div class="share stack{% if present %} share-present{% endif %}" id="share" data-stats-url="{% url 'delivery:stats' sitting.pk %}" data-finished="{{ finished_ids }}" data-poll="{% if present %}3000{% else %}5000{% endif %}">
@@ -33,6 +34,7 @@
         <p class="muted">{% trans "Scan the QR code or open" %}</p>
         <p class="big-url mono len-{{ url_size }}"><a href="{{ url }}">{{ url }}</a></p>
       </div>
+      {% include "delivery/_live.html" %}
     </section>
     {% if addresses and not present %}
       <p class="row">
@@ -42,49 +44,13 @@
         {% endfor %}
       </p>
     {% endif %}
+  {% else %}
+    {% include "delivery/_live.html" %}
   {% endif %}
-
-  <section aria-label="{% trans 'Live counters' %}">
-    <dl class="counters">
-      <div><dt>{% trans "Joined" %}</dt><dd id="c-joined">{{ stats.joined }}</dd></div>
-      <div><dt>{% trans "In progress" %}</dt><dd id="c-progress">{{ stats.in_progress }}</dd></div>
-      <div><dt>{% trans "Submitted" %}</dt><dd id="c-submitted">{{ stats.submitted }}</dd></div>
-    </dl>
-    {% if not present %}
-      <div class="share-metas"><p class="share-meta"><a href="{% url 'delivery:share' sitting.pk %}">{% trans "Refresh" %}</a> <span class="muted">({% trans "updates itself every 5 seconds" %})</span></p>
-      <p class="share-meta">{% blocktrans with linked=stats.linked joined=stats.joined %}{{ linked }} of {{ joined }} linked to students.{% endblocktrans %}</p></div>
-    {% endif %}
-  </section>
 
   {% if present %}
     <p><a class="btn" href="{% url 'delivery:share' sitting.pk %}">&larr; {% trans "Back to the session page" %}</a></p>
   {% else %}
-
-  <section aria-label="{% trans 'Takers' %}">
-    <h2>{% trans "Takers" %}</h2>
-    <p id="no-takers" class="muted"{% if stats.takers %} hidden{% endif %}>{% trans "Nobody has joined yet." %}</p>
-    <table class="table table-compact takers" id="takers-table"{% if not stats.takers %} hidden{% endif %}>
-      <thead>
-        <tr>
-          <th scope="col">{% trans "Name" %}</th>
-          <th scope="col">{% trans "Status" %}</th>
-          <th scope="col" class="num">{% trans "Answered" %}</th>
-          <th scope="col">{% trans "Left the page" %}</th>
-        </tr>
-      </thead>
-      <tbody id="takers-body" data-total="{{ stats.total_questions }}" data-of="{% trans 'of' %}">
-        {% for t in stats.takers %}
-          <tr>
-            <td class="cell-title"><span>{{ t.name }}{% if t.group %}<span class="muted"> ({{ t.group }})</span>{% endif %}{% if t.variant %}<span class="muted"> &middot; {{ t.variant }}</span>{% endif %}</span></td>
-            <td data-label="{% trans 'Status' %}">{% if t.status != "in_progress" %}<span class="status-ok">{{ t.status_label }}</span>{% else %}{{ t.status_label }}{% endif %}</td>
-            <td data-label="{% trans 'Answered' %}" class="num">{{ t.answered }} {% trans "of" %} {{ t.total }}</td>
-            <td data-label="{% trans 'Left the page' %}" class="away-cell{% if not t.away_count %} away-none{% endif %}">{% if t.away_count %}<span class="away-badge" title="{{ t.away_text }}"><span aria-hidden="true">&#8599; {{ t.away_short }}</span><span class="visually-hidden">{{ t.away_text }}</span></span>{% else %}<span class="muted">&ndash;</span>{% endif %}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <p id="away-note" class="muted away-note"{% if not any_away %} hidden{% endif %}>{% trans "“Left the page” is reported by the student's browser: switching to another app or tab, locking the phone or opening a notification all count." %}</p>
-  </section>
 
   {% if is_open and extend_choices %}
   <form method="post" action="{% url 'delivery:extend' sitting.pk %}" class="row extend-time" aria-label="{% trans 'Add time' %}">
@@ -112,6 +78,32 @@
     <a class="btn btn-link" href="{% url 'delivery:list' %}">{% trans "All sessions" %}</a>
     <a class="btn btn-danger row-end" href="{% url 'delivery:delete' sitting.pk %}">{% trans "Delete" %}</a>
   </div>
+
+  <section aria-label="{% trans 'Takers' %}">
+    <h2>{% trans "Takers" %}</h2>
+    <p id="no-takers" class="muted"{% if stats.takers %} hidden{% endif %}>{% trans "Nobody has joined yet." %}</p>
+    <table class="table table-compact takers" id="takers-table"{% if not stats.takers %} hidden{% endif %}>
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Name" %}</th>
+          <th scope="col">{% trans "Status" %}</th>
+          <th scope="col" class="num">{% trans "Answered" %}</th>
+          <th scope="col">{% trans "Left the page" %}</th>
+        </tr>
+      </thead>
+      <tbody id="takers-body" data-total="{{ stats.total_questions }}" data-of="{% trans 'of' %}">
+        {% for t in stats.takers %}
+          <tr>
+            <td class="cell-title"><span>{{ t.name }}{% if t.group %}<span class="muted"> ({{ t.group }})</span>{% endif %}{% if t.variant %}<span class="muted"> &middot; {{ t.variant }}</span>{% endif %}</span></td>
+            <td data-label="{% trans 'Status' %}">{% if t.status != "in_progress" %}<span class="status-ok">{{ t.status_label }}</span>{% else %}{{ t.status_label }}{% endif %}</td>
+            <td data-label="{% trans 'Answered' %}" class="num">{{ t.answered }} {% trans "of" %} {{ t.total }}</td>
+            <td data-label="{% trans 'Left the page' %}" class="away-cell{% if not t.away_count %} away-none{% endif %}">{% if t.away_count %}<span class="away-badge" title="{{ t.away_text }}"><span aria-hidden="true">&#8599; {{ t.away_short }}</span><span class="visually-hidden">{{ t.away_text }}</span></span>{% else %}<span class="muted">&ndash;</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="away-note" class="muted away-note"{% if not any_away %} hidden{% endif %}>{% trans "“Left the page” is reported by the student's browser: switching to another app or tab, locking the phone or opening a notification all count." %}</p>
+  </section>
   {% endif %}
   <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"
        data-caption="{% trans 'Work handed in' %}" data-caption-auto="{% trans 'Handed in automatically' %}"></div>

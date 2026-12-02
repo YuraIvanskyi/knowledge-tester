@@ -31,8 +31,10 @@
   --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
 }
 
+/* Theme: <html data-theme> (apps/core/theme.py); "system" follows the device.
+   :where() keeps these as weak as :root, so print sheets loaded later still win. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme="light"])) {
     --bg: #121416;
     --surface: #1b1e22;
     --text: #e8eaed;
@@ -47,6 +49,25 @@
     --warn-bg: #2b2412;
     --bad-bg: #2f1a18;
   }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --bg: #121416;
+  --surface: #1b1e22;
+  --text: #e8eaed;
+  --muted: #a3abb4;
+  --border: #3a4047;
+  --accent: #6db1ff;
+  --accent-contrast: #07213f;
+  --ok: #6fd08c;
+  --warn: #e6b450;
+  --bad: #ff8f86;
+  --ok-bg: #16281c;
+  --warn-bg: #2b2412;
+  --bad-bg: #2f1a18;
+}
+:root:where([data-theme="light"]) {
+  color-scheme: light;
 }
 
 *,
@@ -132,7 +153,7 @@ a:hover {
   top: -4rem;
   background: var(--surface);
   padding: var(--space-2) var(--space-3);
-  z-index: 10;
+  z-index: 30;
 }
 .skip-link:focus {
   top: var(--space-2);
@@ -192,6 +213,15 @@ a:hover {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+}
+/* Staff pages only: students' phones need the whole screen */
+.topbar-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+:root:has(.topbar-sticky) {
+  scroll-padding-top: 4.5rem;
 }
 .topbar-inner {
   display: flex;
@@ -696,33 +726,47 @@ legend {
   }
 }
 
-/* Footer and language switcher */
+/* Language and theme switchers: header on wide screens, footer on phones */
 
+.site-footer,
+.prefs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
 .site-footer {
   max-width: 60rem;
   margin: var(--space-6) auto 0;
   padding: var(--space-4);
   border-top: 1px solid var(--border);
 }
-.lang-switch {
+.lang-switch,
+.theme-switch {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-4);
   margin: 0;
 }
-/* Header on wide screens, footer on phones */
+.theme-switch {
+  column-gap: 0;
+}
+.prefs-header,
 .lang-switch-header {
   display: none;
 }
 @media (min-width: 640px) {
-  .lang-switch-header {
+  .lang-switch-header,
+  .prefs-header {
     display: flex;
   }
   .site-footer {
     display: none;
   }
 }
-.lang-switch button {
+.lang-switch button,
+.theme-switch button {
   min-height: 44px;
   min-width: 44px;
   padding: 0;
@@ -733,8 +777,22 @@ legend {
   cursor: pointer;
   text-decoration: underline;
 }
-.lang-switch button[aria-current="true"] {
+.lang-switch button[aria-current="true"],
+.theme-switch button[aria-current="true"] {
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+}
+.theme-switch button {
+  border-bottom: 3px solid transparent;
+}
+.theme-switch button:hover {
+  color: var(--text);
+}
+.theme-switch button[aria-current="true"] {
+  border-bottom-color: var(--accent);
+}
+.theme-switch .icon {
+  width: 18px;
+  height: 18px;
 }
