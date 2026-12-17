@@ -5,7 +5,15 @@
 {% block content %}
 <div class="page-head">
   <h1>{% trans "Sessions" %}</h1>
-  <a class="btn btn-primary" href="{% url 'delivery:pick' %}">{% trans "Open a session" %}</a>
+  <div class="row">
+    {% if closed_count or show_closed %}
+    {# A plain GET form, so the switch works without JavaScript: pressing it reloads the list. #}
+    <form method="get" action="{% url 'delivery:list' %}" class="closed-switch">
+      <button type="submit" name="closed" value="{% if show_closed %}0{% else %}1{% endif %}" role="switch" aria-checked="{% if show_closed %}true{% else %}false{% endif %}"><span class="switch-track" aria-hidden="true"></span><span>{% trans "Show closed sessions" %} <span class="muted">({{ closed_count }})</span></span></button>
+    </form>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'delivery:pick' %}">{% trans "Open a session" %}</a>
+  </div>
 </div>
 {% if sittings %}
   <table class="table table-compact">
@@ -39,7 +47,7 @@
   </table>
 {% else %}
   <div class="empty">
-    <p>{% trans "No sessions yet. Open a session from a published test." %}</p>
+    <p>{% if closed_count %}{% trans "No open sessions. Open a session from a published test." %}{% else %}{% trans "No sessions yet. Open a session from a published test." %}{% endif %}</p>
     <a class="btn btn-primary" href="{% url 'delivery:pick' %}">{% trans "Open a session" %}</a>
   </div>
 {% endif %}

@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, OuterRef, Subquery
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -33,12 +34,22 @@ def _own_sitting(request, pk: int) -> Sitting:
 
 @login_required
 def session_list(request):
-    sittings = Sitting.objects.select_related("revision__assessment", "group").annotate(
+    """The teacher's sessions. Closed ones are hidden unless ?closed=1 (the switch on the page)."""
+    show_closed = request.GET.get("closed") == "1"
+    mine = Sitting.objects.all()
+    if not request.user.is_admin_role:
+        mine = mine.filter(created_by=request.user)
+    closed_count = mine.filter(status=Sitting.Status.CLOSED).count()
+    sittings = mine.select_related("revision__assessment", "group").annotate(
         attempt_count=Count("attempts")
     )
-    if not request.user.is_admin_role:
-        sittings = sittings.filter(created_by=request.user)
-    return render(request, "delivery/list.html", {"sittings": sittings})
+    if not show_closed:
+        sittings = sittings.filter(status=Sitting.Status.OPEN)
+    return render(
+        request,
+        "delivery/list.html",
+        {"sittings": sittings, "show_closed": show_closed, "closed_count": closed_count},
+    )
 
 
 @login_required
@@ -205,9 +216,11 @@ def session_reopen(request, pk: int):
 def session_delete(request, pk: int):
     sitting = _own_sitting(request, pk)
     if request.method == "POST":
+        was_closed = sitting.status == Sitting.Status.CLOSED
         services.delete_sitting(sitting)
         messages.success(request, _("Session deleted."))
-        return redirect("delivery:list")
+        # back to the list the closed session was on, so tidying up old ones takes no extra clicks
+        return redirect(reverse("delivery:list") + ("?closed=1" if was_closed else ""))
     return render(
         request,
         "delivery/confirm_delete.html",

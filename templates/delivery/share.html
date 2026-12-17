@@ -75,7 +75,7 @@
     <a class="btn" href="{% url 'reports:session' sitting.pk %}">{% trans "Results" %}</a>
     <a class="btn" href="{% url 'delivery:link' sitting.pk %}">{% trans "Link to students" %}</a>
     {% if is_open %}<a class="btn" href="{% url 'delivery:share' sitting.pk %}?present=1">{% trans "Presentation mode" %}</a>{% endif %}
-    <a class="btn btn-link" href="{% url 'delivery:list' %}">{% trans "All sessions" %}</a>
+    <a class="btn btn-link" href="{% url 'delivery:list' %}{% if not is_open %}?closed=1{% endif %}">{% trans "All sessions" %}</a>
     <a class="btn btn-danger row-end" href="{% url 'delivery:delete' sitting.pk %}">{% trans "Delete" %}</a>
   </div>
 

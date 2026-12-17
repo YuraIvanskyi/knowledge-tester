@@ -4,6 +4,12 @@ Newest entry first. Keep each entry short: what changed, what was learned, what 
 
 ---
 
+## 2026-12-17: Closed sessions hidden on the session list
+
+- The session list shows only open sessions by default. A "Show closed sessions (N)" switch in the header (`role="switch"`, a GET form, so no JavaScript) adds `?closed=1`; it appears only when there are closed sessions (or while it is on). With only closed sessions left the empty state says "No open sessions" instead of "No sessions yet".
+- Deleting a closed session returns to `?closed=1`, and "All sessions" on a closed session's page links there too, so the session stays in view.
+- Checked live at 1280 and 390 px, light and dark. 8 new tests (`apps/delivery/tests/test_closed_switch.py`); 1798 pass.
+
 ## 2026-12-02 (later): Correcting names on results, distribution chart in the summary row
 
 - **Correct the name** on an attempt sheet (a student's typo): admins always; teachers when an admin ticks "Let teachers correct names on results" in /manage/settings/ (`SystemSettings.teachers_can_rename`, accounts 0003). `reports:attempt_rename` (POST) changes the field the name is shown from (`data.name_key`: "name", else the first filled field), so the results table, CSV, PDF, gradebook and live page all follow. The name as typed is kept in `Attempt.typed_name` (delivery 0006) and shown under the heading; the first typed name is kept over several corrections, and going back to it clears the record.

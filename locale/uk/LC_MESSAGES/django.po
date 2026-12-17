@@ -532,11 +532,11 @@ msgstr "Неправильно"
 msgid "Partly correct"
 msgstr "Частково правильно"
 
-#: apps/delivery/views.py:125
+#: apps/delivery/views.py:136
 msgid "This class has no active students yet. Add students before you share the link."
 msgstr "У цьому класі ще немає активних учнів. Додайте учнів, перш ніж ділитися посиланням."
 
-#: apps/delivery/views.py:130
+#: apps/delivery/views.py:141
 msgid ""
 "%(n)d student of this class has no PIN yet and cannot be picked in this session. Generate PINs on "
 "the class page."
@@ -553,30 +553,30 @@ msgstr[2] ""
 "%(n)d учнів цього класу ще не мають PIN-коду й не можуть бути вибрані в цій сесії. Створіть PIN-"
 "коди на сторінці класу."
 
-#: apps/delivery/views.py:199
+#: apps/delivery/views.py:210
 msgid "Session reopened. Students can join again with the same link and code."
 msgstr "Сесію відкрито знову. Учні можуть приєднатися за тим самим посиланням і кодом."
 
-#: apps/delivery/views.py:209
+#: apps/delivery/views.py:221
 msgid "Session deleted."
 msgstr "Сесію видалено."
 
-#: apps/delivery/views.py:233
+#: apps/delivery/views.py:246
 msgid "Session closed. %(count)d unfinished attempt was submitted automatically."
 msgid_plural "Session closed. %(count)d unfinished attempts were submitted automatically."
 msgstr[0] "Сесію закрито. %(count)d незавершену спробу надіслано автоматично."
 msgstr[1] "Сесію закрито. %(count)d незавершені спроби надіслано автоматично."
 msgstr[2] "Сесію закрито. %(count)d незавершених спроб надіслано автоматично."
 
-#: apps/delivery/views.py:241
+#: apps/delivery/views.py:254
 msgid "Session closed."
 msgstr "Сесію закрито."
 
-#: apps/delivery/views.py:253
+#: apps/delivery/views.py:266
 msgid "Time can only be added while the session is open."
 msgstr "Додати час можна лише поки сесія відкрита."
 
-#: apps/delivery/views.py:259
+#: apps/delivery/views.py:272
 msgid ""
 "%(minutes)d more minutes for %(count)d student who is still working. The timer on the phone "
 "updates within half a minute."
@@ -593,27 +593,27 @@ msgstr[2] ""
 "Додано %(minutes)d хв для %(count)d учнів, які ще працюють. Таймери на телефонах оновляться "
 "протягом пів хвилини."
 
-#: apps/delivery/views.py:269
+#: apps/delivery/views.py:282
 msgid "Nobody is working against the clock right now."
 msgstr "Зараз ніхто не працює з обмеженням часу."
 
-#: apps/delivery/views.py:278
+#: apps/delivery/views.py:291
 msgid "same name"
 msgstr "те саме ім’я"
 
-#: apps/delivery/views.py:279
+#: apps/delivery/views.py:292
 msgid "same words"
 msgstr "ті самі слова"
 
-#: apps/delivery/views.py:280
+#: apps/delivery/views.py:293
 msgid "similar"
 msgstr "схоже"
 
-#: apps/delivery/views.py:301
+#: apps/delivery/views.py:314
 msgid "No class"
 msgstr "Без класу"
 
-#: apps/delivery/views.py:383
+#: apps/delivery/views.py:396
 msgid ""
 "One of the chosen students is not available (any more). Nothing was saved. Check the list and try "
 "again."
@@ -621,14 +621,14 @@ msgstr ""
 "Одного з вибраних учнів недоступно (вже). Нічого не збережено. Перевірте список і спробуйте ще "
 "раз."
 
-#: apps/delivery/views.py:391
+#: apps/delivery/views.py:404
 msgid "Saved: %(n)d attempt updated."
 msgid_plural "Saved: %(n)d attempts updated."
 msgstr[0] "Збережено: оновлено %(n)d спробу."
 msgstr[1] "Збережено: оновлено %(n)d спроби."
 msgstr[2] "Збережено: оновлено %(n)d спроб."
 
-#: apps/delivery/views.py:399
+#: apps/delivery/views.py:412
 msgid "Nothing to change."
 msgstr "Нічого змінювати."
 
@@ -1310,7 +1310,7 @@ msgid "Delete question %(n)s"
 msgstr "Видалити запитання %(n)s"
 
 #: templates/assessments/detail.html:97 templates/assessments/list.html:41
-#: templates/delivery/list.html:34 templates/delivery/share.html:79
+#: templates/delivery/list.html:42 templates/delivery/share.html:79
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1472,7 +1472,7 @@ msgid "New test"
 msgstr "Новий тест"
 
 #: templates/assessments/editor/create.html:15 templates/assessments/editor/settings.html:20
-#: templates/delivery/list.html:14
+#: templates/delivery/list.html:22
 msgid "Title"
 msgstr "Назва"
 
@@ -1835,7 +1835,7 @@ msgstr "Тести"
 
 #: apps/people/views_profile.py:170 apps/reports/student_pdf.py:177
 #: templates/assessments/list.html:22 templates/core/dashboard.html:63
-#: templates/delivery/list.html:15 templates/delivery/list.html:26
+#: templates/delivery/list.html:23 templates/delivery/list.html:34
 #: templates/people/profile/student.html:91 templates/people/profile/student.html:102
 #: templates/people/profile/student.html:125 templates/people/profile/student.html:133
 msgid "Test"
@@ -1844,7 +1844,7 @@ msgstr "Тест"
 #: apps/people/views_profile.py:175 apps/reports/views.py:461 templates/assessments/list.html:23
 #: templates/assessments/list.html:33 templates/core/dashboard.html:63
 #: templates/core/dashboard.html:68 templates/delivery/link.html:34 templates/delivery/link.html:45
-#: templates/delivery/list.html:17 templates/delivery/list.html:28 templates/delivery/share.html:89
+#: templates/delivery/list.html:25 templates/delivery/list.html:36 templates/delivery/share.html:89
 #: templates/delivery/share.html:98 templates/manage/teachers.html:29
 #: templates/manage/teachers.html:42 templates/people/profile/student.html:20
 #: templates/people/profile/student.html:126 templates/people/profile/student.html:134
@@ -1923,7 +1923,7 @@ msgid "Dashboard"
 msgstr "Панель"
 
 #: templates/core/dashboard.html:10 templates/delivery/create.html:3
-#: templates/delivery/create.html:7 templates/delivery/list.html:8 templates/delivery/list.html:43
+#: templates/delivery/create.html:7 templates/delivery/list.html:15 templates/delivery/list.html:51
 #: templates/delivery/pick.html:3 templates/delivery/pick.html:7
 msgid "Open a session"
 msgstr "Відкрити сесію"
@@ -1993,8 +1993,8 @@ msgstr "Усі сесії"
 msgid "Session"
 msgstr "Сесія"
 
-#: templates/core/dashboard.html:41 templates/core/dashboard.html:46 templates/delivery/list.html:16
-#: templates/delivery/list.html:27 templates/people/gradebook/gradebook.html:79
+#: templates/core/dashboard.html:41 templates/core/dashboard.html:46 templates/delivery/list.html:24
+#: templates/delivery/list.html:35 templates/people/gradebook/gradebook.html:79
 msgid "Code"
 msgstr "Код"
 
@@ -2004,7 +2004,7 @@ msgstr "Код"
 msgid "Takers"
 msgstr "Учасники"
 
-#: templates/core/dashboard.html:53
+#: templates/core/dashboard.html:53 templates/delivery/list.html:50
 msgid "No open sessions. Open a session from a published test."
 msgstr "Відкритих сесій немає. Відкрийте сесію з опублікованого тесту."
 
@@ -2372,7 +2372,7 @@ msgstr "Передайте пристрій далі: наступний уче�
 msgid "No open session has the code \"%(entered)s\". Check the code and try again."
 msgstr "Відкритої сесії з кодом «%(entered)s» не знайдено. Перевірте код і спробуйте ще раз."
 
-#: templates/delivery/link.html:3 templates/delivery/link.html:9 templates/delivery/list.html:33
+#: templates/delivery/link.html:3 templates/delivery/link.html:9 templates/delivery/list.html:41
 #: templates/delivery/share.html:76 templates/reports/session.html:16
 msgid "Link to students"
 msgstr "Прив’язати до учнів"
@@ -2381,7 +2381,7 @@ msgstr "Прив’язати до учнів"
 msgid "Session page"
 msgstr "Сторінка сесії"
 
-#: templates/delivery/link.html:14 templates/delivery/list.html:32 templates/delivery/share.html:75
+#: templates/delivery/link.html:14 templates/delivery/list.html:40 templates/delivery/share.html:75
 #: templates/reports/session.html:3 templates/reports/session.html:10
 msgid "Results"
 msgstr "Результати"
@@ -2468,33 +2468,37 @@ msgstr "Застосувати все"
 msgid "Nobody has taken this session yet, so there is nothing to link."
 msgstr "Ніхто ще не проходив цю сесію, тож прив’язувати нічого."
 
-#: apps/reports/student_pdf.py:147 templates/delivery/list.html:18 templates/delivery/list.html:29
+#: templates/delivery/list.html:12
+msgid "Show closed sessions"
+msgstr "Показувати закриті сесії"
+
+#: apps/reports/student_pdf.py:147 templates/delivery/list.html:26 templates/delivery/list.html:37
 #: templates/people/profile/student.html:59 templates/people/profile/student.html:69
 #: templates/reports/session.html:40 templates/reports/session.html:57
 msgid "Attempts"
 msgstr "Спроби"
 
-#: templates/delivery/list.html:19
+#: templates/delivery/list.html:27
 msgid "Links"
 msgstr "Посилання"
 
-#: templates/delivery/list.html:26
+#: templates/delivery/list.html:34
 msgid "rev."
 msgstr "верс."
 
-#: apps/delivery/models.py:18 templates/delivery/list.html:28 templates/delivery/share.html:11
+#: apps/delivery/models.py:18 templates/delivery/list.html:36 templates/delivery/share.html:11
 msgid "Open"
 msgstr "Відкрита"
 
-#: apps/delivery/models.py:19 templates/delivery/list.html:28 templates/delivery/share.html:11
+#: apps/delivery/models.py:19 templates/delivery/list.html:36 templates/delivery/share.html:11
 msgid "Closed"
 msgstr "Закрита"
 
-#: templates/delivery/list.html:31
+#: templates/delivery/list.html:39
 msgid "Share"
 msgstr "Поділитися"
 
-#: templates/delivery/list.html:42
+#: templates/delivery/list.html:50
 msgid "No sessions yet. Open a session from a published test."
 msgstr "Сесій ще немає. Відкрийте сесію з опублікованого тесту."
 
