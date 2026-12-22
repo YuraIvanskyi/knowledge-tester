@@ -449,10 +449,9 @@
   margin: 0;
 }
 
-/* Wide screens: the PDF button and the filter share a line, the attempts sit next to the
-   question statistics, and on a sheet the answer is next to the correct one. */
-.results-tools > * + *,
-.results-cols > * + * {
+/* Wide screens: the PDF button and the filter share a line, and on a sheet the answer is next
+   to the correct one. */
+.results-tools > * + * {
   margin-top: var(--space-4);
 }
 @media (min-width: 75rem) {
@@ -475,20 +474,6 @@
     column-gap: var(--space-5);
   }
   .q-body > :not(.q-part) {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 85rem) {
-  .results-cols {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-5);
-    align-items: start;
-  }
-  .results-cols > * + * {
-    margin-top: 0;
-  }
-  .results-cols > :only-child {
     grid-column: 1 / -1;
   }
 }
