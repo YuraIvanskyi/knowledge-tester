@@ -10,18 +10,11 @@
   var token = form.querySelector("input[name=csrfmiddlewaretoken]");
   var counter = document.getElementById("answered-count");
   var pending = {};
-  // Test page opened before an attempt exists: the first save also sends the taker details.
-  var unstarted = form.hasAttribute("data-unstarted");
   var timer = null;
   var DELAY = 800;
-  // Details the server refused (wrong PIN, no name picked...): do not send the same ones again
-  // until the taker changes something, so a wrong PIN is not counted once per answer.
-  var rejected = null;
-  var note = document.getElementById("details-note");
   // Save status in the bottom bar: empty until the first save, then "Saved" or "No connection".
   var statusEl = document.getElementById("save-status");
   var everSaved = false;
-  var DETAILS = 'input[name^="tf_"], input[name="access_code"], input[name="pin"], select[name="student"]';
 
   function questionId(name) {
     return name.indexOf("q_") === 0 ? name.slice(2) : null;
@@ -56,28 +49,6 @@
     counter.textContent = String(done);
   }
 
-  function details() {
-    var body = { unstarted: true };
-    var t = form.querySelector("input[name=attempt_token]");
-    if (t) body.attempt_token = t.value;
-    form.querySelectorAll(DETAILS).forEach(function (f) {
-      body[f.name] = f.value;
-    });
-    return body;
-  }
-
-  function isDetail(name) {
-    return (
-      name.indexOf("tf_") === 0 || name === "access_code" || name === "pin" || name === "student"
-    );
-  }
-
-  function showNote(errors) {
-    if (!note) return;
-    note.textContent = errors && errors.length ? errors.join(" ") : "";
-    note.hidden = !(errors && errors.length);
-  }
-
   function setStatus(kind) {
     if (!statusEl) return;
     statusEl.textContent = statusEl.getAttribute("data-" + kind) || "";
@@ -88,9 +59,6 @@
     timer = null;
     if (preview) pending = {};
     if (preview || !Object.keys(pending).length) return;
-    var extra = unstarted ? details() : {};
-    var signature = JSON.stringify(extra);
-    if (unstarted && signature === rejected) return; // wait until the details change
     var batch = pending;
     pending = {};
     fetch(url, {
@@ -100,9 +68,7 @@
         "Content-Type": "application/json",
         "X-CSRFToken": token ? token.value : "",
       },
-      body: JSON.stringify(
-        Object.assign({ answers: batch }, extra)
-      ),
+      body: JSON.stringify({ answers: batch }),
     })
       .then(function (r) {
         if (r.status === 409) {
@@ -111,28 +77,11 @@
           });
         }
         if (r.status >= 500) throw new Error("server error");
+        if (!r.ok) return; // refused (no attempt in this browser): Submit sorts it out
         return r.json().then(function (d) {
-          if (d.started === false) {
-            // Details (name, PIN, access code) not valid yet: keep answers, retry when they change.
-            rejected = signature;
-            showNote(d.errors);
-            Object.keys(batch).forEach(function (k) {
-              if (!(k in pending)) pending[k] = batch[k];
-            });
-          } else if (d.started) {
-            if (unstarted && window.CustomEvent) {
-              // The attempt exists from now on (away.js sends what it kept back).
-              document.dispatchEvent(new CustomEvent("kt:started"));
-            }
-            unstarted = false;
-            rejected = null;
-            showNote(null);
-            everSaved = true;
-            setStatus("saved");
-            if (d.left !== null && d.left !== undefined && window.ktStartTimer) {
-              window.ktStartTimer(d.left);
-            }
-          }
+          everSaved = true;
+          setStatus("saved");
+          if (typeof d.left === "number" && window.ktStartTimer) window.ktStartTimer(d.left);
         });
       })
       .catch(function () {
@@ -148,13 +97,7 @@
   function onChange(ev) {
     var t = ev.target;
     var qid = t.name ? questionId(t.name) : null;
-    if (!qid) {
-      if (t.name && isDetail(t.name) && unstarted && Object.keys(pending).length) {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(flush, DELAY);
-      }
-      return;
-    }
+    if (!qid) return;
     if (t.type === "checkbox" && t.hasAttribute("data-max") && t.checked) {
       var max = parseInt(t.getAttribute("data-max"), 10);
       var count = form.querySelectorAll('[name="' + t.name + '"]:checked').length;

@@ -14,29 +14,18 @@
   <h1>{{ sitting.title|default:test.title }}</h1>
   {% if variant_label %}<p class="variant-tag">{{ variant_label }}</p>{% endif %}
   {% if who %}<p class="who">{% trans "Answering as" %} <strong>{{ who }}</strong></p>{% endif %}
-  {% if unstarted and test.description %}<p>{{ test.description }}</p>{% endif %}
-  {% if unstarted %}<p class="muted">{% blocktrans count n=total %}{{ n }} question{% plural %}{{ n }} questions{% endblocktrans %}</p>{% endif %}
-  {% if unstarted and time_limit %}<p class="muted">{% blocktrans %}Time limit: {{ time_limit }} min. The clock starts when you begin answering.{% endblocktrans %}</p>{% endif %}
   <p class="muted away-note">{% trans "Leaving this page (for another tab or app) is recorded, and your teacher sees it." %}</p>
-  {% if errors %}
-    <div class="alert alert-bad" role="alert">
-      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
-    </div>
-  {% endif %}
-  {% if cancelled %}
-    <p class="alert alert-warn" role="status">{% trans "Your teacher cancelled your previous attempt. You can start again below." %}</p>
-  {% endif %}
-  <form method="post" id="take-form" data-total="{{ total }}"{% if unstarted %} data-unstarted="1"{% endif %}{% if one_per_page %} data-one-per-page="1"{% endif %}
+  <form method="post" id="take-form" data-total="{{ total }}"{% if one_per_page %} data-one-per-page="1"{% endif %}
         {% if preview %}action="{{ preview.url }}" data-preview="1"{% else %}action="{% url 'taker:submit' sitting.code %}" data-save-url="{% url 'taker:save' sitting.code %}" data-away-url="{% url 'taker:away' sitting.code %}"{% endif %}>
     {% csrf_token %}
     {% comment %} First submit button of the form, disabled: Enter in a text field (the phone's "Go" key) never submits the test. {% endcomment %}
     <button type="submit" class="enter-guard" hidden disabled aria-hidden="true" tabindex="-1"></button>
     <input type="hidden" name="form_sent" value="1">
-    {% if unstarted %}
-      <input type="hidden" name="unstarted" value="1">
+    {% if preview %}
       <input type="hidden" name="attempt_token" value="{{ token }}">
-      <div class="stack details">
-        <p id="details-note" class="alert alert-bad" role="status" hidden></p>
+      <div class="panel stack-sm details">
+        <p class="muted">{% trans "The student fills this in on the start page and presses Start. The questions come after that." %}</p>
+        {% if test.description %}<p>{{ test.description }}</p>{% endif %}
         {% include "delivery/_identity.html" %}
       </div>
     {% endif %}
@@ -107,7 +96,7 @@
       <span class="progress"><span class="bar-label">{% trans "Answered" %} </span><span id="answered-count">{{ answered }}</span> / {{ total }}</span>
       <span id="save-status" class="save-status" role="status" aria-live="polite"
             data-saved="{% trans 'Saved' %}" data-offline="{% trans 'No connection. Your answers will be sent when it is back.' %}"></span>
-      {% if unstarted and time_limit %}
+      {% if preview and time_limit %}
         <span class="timer" role="timer" data-warn="{% trans '1 minute left' %}"><span class="bar-label">{% trans "Time left" %} </span><span id="timer" class="mono">{{ time_limit }}:00</span></span>
       {% elif seconds_left is not None %}
         <span class="timer" role="timer" data-warn="{% trans '1 minute left' %}"><span class="bar-label">{% trans "Time left" %} </span><span id="timer" class="mono" data-seconds-left="{{ seconds_left }}">{{ clock }}</span></span>
@@ -122,6 +111,5 @@
 <script src="{% static 'js/autosave.js' %}" defer></script>
 <script src="{% static 'js/questions.js' %}" defer></script>
 {% if not preview %}<script src="{% static 'js/away.js' %}" defer></script>{% endif %}
-{% if group_mode and unstarted %}<script src="{% static 'js/namepicker.js' %}" defer></script>{% endif %}
-{% if seconds_left is not None or time_limit %}<script src="{% static 'js/timer.js' %}" defer></script>{% endif %}
+{% if seconds_left is not None %}<script src="{% static 'js/timer.js' %}" defer></script>{% endif %}
 {% endblock %}

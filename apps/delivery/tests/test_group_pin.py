@@ -1,7 +1,6 @@
 """PIN sessions: right and wrong PIN, no-PIN students, the retry limit."""
 
 import hmac
-import json
 import re
 
 import pytest
@@ -16,35 +15,10 @@ pytestmark = pytest.mark.django_db
 WRONG = "0000"
 
 
-def token_of(html: str) -> str:
-    return re.search(r'name="attempt_token" value="([0-9a-f-]{36})"', html).group(1)
-
-
-def try_path(sitting, student, pin, path="form", client=None):
-    """One start attempt in a fresh browser through the given path. True if it started."""
+def try_path(sitting, student, pin, client=None):
+    """One press of Start in a fresh browser. True if the attempt started."""
     client = client or Client()
-    data = {"student": str(student.pk), "pin": pin}
-    token = token_of(client.get(f"/s/{sitting.code}/").content.decode())
-    if path == "form":
-        r = client.post(f"/s/{sitting.code}/", data)
-        return r.status_code == 302, r
-    if path == "autosave":
-        body = {"answers": {"q1": ["a"]}, "unstarted": True, "attempt_token": token, **data}
-        r = client.post(
-            f"/s/{sitting.code}/save/", data=json.dumps(body), content_type="application/json"
-        )
-        return r.json()["started"], r
-    r = client.post(
-        f"/s/{sitting.code}/submit/",
-        {
-            "unstarted": "1",
-            "attempt_token": token,
-            "form_sent": "1",
-            "confirm_unanswered": "1",
-            "q_q1": "a",
-            **data,
-        },
-    )
+    r = client.post(f"/s/{sitting.code}/", {"student": str(student.pk), "pin": pin})
     return r.status_code == 302, r
 
 
@@ -69,26 +43,23 @@ def test_a_session_without_pins_does_not_flag_anyone(client, group_sitting, pupi
     assert "no PIN yet" not in html and "disabled" not in class_list
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_right_pin_starts_the_attempt(pin_sitting, pupils, path):
-    started, _response = try_path(pin_sitting, pupils["ann"], "5829", path)
+def test_right_pin_starts_the_attempt(pin_sitting, pupils):
+    started, _response = try_path(pin_sitting, pupils["ann"], "5829")
     assert started
     attempt = pin_sitting.attempts.get()
     assert attempt.student == pupils["ann"] and attempt.taker["name"] == "Ann Lee"
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_wrong_pin_is_refused_plainly(pin_sitting, pupils, path):
-    started, response = try_path(pin_sitting, pupils["ann"], WRONG, path)
+def test_wrong_pin_is_refused_plainly(pin_sitting, pupils):
+    started, response = try_path(pin_sitting, pupils["ann"], WRONG)
     assert not started and pin_sitting.attempts.count() == 0
     text = response.content.decode()
     assert "The PIN is not correct." in text
     assert "5829" not in text  # never echoed
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_missing_pin_is_refused(pin_sitting, pupils, path):
-    started, response = try_path(pin_sitting, pupils["ann"], "", path)
+def test_missing_pin_is_refused(pin_sitting, pupils):
+    started, response = try_path(pin_sitting, pupils["ann"], "")
     assert not started and pin_sitting.attempts.count() == 0
     assert "Please type your PIN." in response.content.decode()
 
@@ -98,10 +69,9 @@ def test_another_students_pin_does_not_work(pin_sitting, pupils):
     assert pin_sitting.attempts.count() == 0
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_a_student_without_a_pin_cannot_start(pin_sitting, pupils, path):
+def test_a_student_without_a_pin_cannot_start(pin_sitting, pupils):
     for pin in ("", WRONG, "None"):
-        started, response = try_path(pin_sitting, pupils["cleo"], pin, path)
+        started, response = try_path(pin_sitting, pupils["cleo"], pin)
         assert not started
     assert "no PIN yet" in response.content.decode()
     assert pin_sitting.attempts.count() == 0
@@ -129,23 +99,10 @@ def test_pin_is_compared_in_constant_time(pin_sitting, pupils, monkeypatch):
 
 
 def test_page_rerendered_after_a_wrong_pin_keeps_the_pick_but_not_the_pin(pin_sitting, pupils):
-    client = Client()
-    token = token_of(client.get(f"/s/{pin_sitting.code}/").content.decode())
-    r = client.post(
-        f"/s/{pin_sitting.code}/submit/",
-        {
-            "unstarted": "1",
-            "attempt_token": token,
-            "form_sent": "1",
-            "confirm_unanswered": "1",
-            "q_q4": "my-answer",
-            "student": str(pupils["ann"].pk),
-            "pin": WRONG,
-        },
-    )
+    _started, r = try_path(pin_sitting, pupils["ann"], WRONG)
     html = r.content.decode()
+    token = str(r.context["token"])
     assert f'<option value="{pupils["ann"].pk}" selected>' in html
-    assert 'value="my-answer"' in html
     assert re.search(r'name="pin"[^>]*value=""', html) and WRONG not in html.replace(token, "")
 
 

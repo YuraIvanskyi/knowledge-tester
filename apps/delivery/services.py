@@ -141,17 +141,16 @@ def shuffled_orders(test: dict, seed: str) -> tuple[list[str], dict[str, list[st
 
 
 def start_attempt(sitting: Sitting, taker: dict, token=None, student=None) -> Attempt:
-    """Create an attempt. `token` lets the page that was shown to the taker (and shuffled with
-    that token) become the attempt without re-shuffling. Starting twice with the same token (a
-    repeated autosave that overtook the first response, a double tap) returns the attempt that
-    already exists instead of making a second one. A token that belongs to another session is
-    ignored. `student` is the roster student picked in a group-bound session."""
+    """Create an attempt; its clock starts now. `token` is the one of the start page. Starting
+    twice with the same token (a double tap on Start) returns the attempt that already exists
+    instead of making a second one. A token that belongs to another session, or to an attempt that
+    is over, is ignored. `student` is the roster student picked in a group-bound session."""
     if token is not None:
         existing = Attempt.objects.filter(token=token).first()
         if existing is not None:
-            if existing.sitting_id == sitting.pk:
+            if existing.sitting_id == sitting.pk and not existing.is_finished:
                 return existing
-            token = None  # somebody else's token: shuffle with a fresh one
+            token = None  # used up: shuffle with a fresh one
     full_test = sitting.revision.test
     attempt = Attempt(sitting=sitting, taker=taker, student=student)
     attempt.token = token if token is not None else new_token(sitting, full_test)

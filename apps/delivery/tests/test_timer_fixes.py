@@ -70,33 +70,3 @@ def test_clock_format():
     assert services.clock(605) == "10:05"
     assert services.clock(3720) == "1:02:00"
     assert services.clock(None) == "0:00"
-
-
-def test_submit_that_starts_the_attempt_counts_earlier_departures(client, sitting):
-    page = client.get(f"/s/{sitting.code}/")
-    token = page.context["token"]
-    r = submit(
-        client,
-        sitting,
-        unstarted="1",
-        attempt_token=str(token),
-        tf_name="Ann Lee",
-        q_q1="a",
-        confirm_unanswered="1",
-        away_count="2",
-        away_seconds="41",
-    )
-    assert r.status_code == 302
-    attempt = sitting.attempts.get()
-    assert attempt.status == Attempt.Status.SUBMITTED
-    assert (attempt.away_count, attempt.away_seconds) == (2, 41)
-
-
-def test_submit_of_an_existing_attempt_ignores_the_fields(client, sitting):
-    # The page reported those departures itself already: counting them again would double them.
-    start(client, sitting)
-    attempt = sitting.attempts.get()
-    services.record_away(attempt, 1, 10)
-    submit(client, sitting, q_q1="a", confirm_unanswered="1", away_count="1", away_seconds="10")
-    attempt.refresh_from_db()
-    assert (attempt.away_count, attempt.away_seconds) == (1, 10)

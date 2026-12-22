@@ -99,7 +99,7 @@ def test_new_scripts_are_plain_files_without_external_urls():
 
 def test_class_pages_load_only_local_scripts(world):
     html = Client().get(f"/s/{world['class'].code}/").content.decode()
-    assert "/static/js/namepicker.js" in html and "/static/js/autosave.js" in html
+    assert "/static/js/namepicker.js" in html
     assert "https://" not in html and "http://" not in html
 
 

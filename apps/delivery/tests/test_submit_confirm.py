@@ -1,14 +1,12 @@
 """UX-01 (taker part): ask once before submitting unanswered questions; a cancelled (voided)
 attempt never blocks a new one. UX-10: a class session does not ask for the class."""
 
-import json
 import re
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from django.conf import settings
-from django.test import Client
 from django.utils import timezone
 
 from apps.delivery import services
@@ -110,34 +108,6 @@ def test_timer_script_adds_the_confirmation_flag_before_its_automatic_submit():
     assert source.index("confirm_unanswered") < source.index("form.submit()")
 
 
-def test_first_submit_of_the_unstarted_page_creates_the_attempt_and_asks(untimed_sitting):
-    client = Client()
-    html = client.get(f"/s/{untimed_sitting.code}/").content.decode()
-    token = re.search(r'name="attempt_token" value="([0-9a-f-]{36})"', html).group(1)
-    data = {
-        "unstarted": "1",
-        "attempt_token": token,
-        "form_sent": "1",
-        "tf_name": "Ann Lee",
-        "q_q1": "a",
-    }
-    r = client.post(f"/s/{untimed_sitting.code}/submit/", data)
-    assert r.status_code == 200 and 'id="unanswered"' in r.content.decode()
-    assert f"kt_attempt_{untimed_sitting.code}" in r.cookies  # the attempt exists now
-    attempt = the_attempt(untimed_sitting)
-    assert str(attempt.token) == token and attempt.status == Attempt.Status.IN_PROGRESS
-
-    again = client.post(f"/s/{untimed_sitting.code}/submit/", {**data, "confirm_unanswered": "1"})
-    assert again["Location"] == f"/s/{untimed_sitting.code}/done/"
-    assert untimed_sitting.attempts.count() == 1
-
-
-@pytest.fixture
-def untimed_sitting(teacher):
-    revision = make_revision(teacher, make_document(time_limit_minutes=None))
-    return services.create_sitting(revision=revision, user=teacher, title="S")
-
-
 def test_panel_is_not_shown_on_a_plain_take_page(client, sitting):
     start(client, sitting)
     html = client.get(f"/s/{sitting.code}/take/").content.decode()
@@ -169,36 +139,6 @@ def test_voided_attempt_lets_the_same_browser_start_again(client, sitting):
     assert sitting.attempts.exclude(status=Attempt.Status.VOIDED).get().status == (
         Attempt.Status.IN_PROGRESS
     )
-
-
-def test_voided_attempt_then_a_direct_submit_starts_a_new_one(client, untimed_sitting):
-    first = Client()
-    html = first.get(f"/s/{untimed_sitting.code}/").content.decode()
-    token = re.search(r'name="attempt_token" value="([0-9a-f-]{36})"', html).group(1)
-    first.post(
-        f"/s/{untimed_sitting.code}/save/",
-        data=json.dumps(
-            {"answers": {"q1": ["a"]}, "unstarted": True, "attempt_token": token, "tf_name": "Ann"}
-        ),
-        content_type="application/json",
-    )
-    services.void_attempt(the_attempt(untimed_sitting))
-
-    html = first.get(f"/s/{untimed_sitting.code}/").content.decode()
-    new_token = re.search(r'name="attempt_token" value="([0-9a-f-]{36})"', html).group(1)
-    r = first.post(
-        f"/s/{untimed_sitting.code}/submit/",
-        {
-            "unstarted": "1",
-            "attempt_token": new_token,
-            "form_sent": "1",
-            "confirm_unanswered": "1",
-            "tf_name": "Ann",
-            "q_q1": "a",
-        },
-    )
-    assert r["Location"] == f"/s/{untimed_sitting.code}/done/"
-    assert untimed_sitting.attempts.count() == 2
 
 
 def test_done_page_of_a_voided_attempt_offers_a_new_try_while_the_session_is_open(client, sitting):

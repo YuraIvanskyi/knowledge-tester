@@ -4,7 +4,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}">{% endblock %}
 {% block nav %}{% endblock %}{% block topbar_class %}{% endblock %}
 {% block content %}
-<div class="taker stack" lang="{{ test.language|default:'en' }}">
+<div class="taker taker-start stack" lang="{{ test.language|default:'en' }}">
   <h1>{{ sitting.title|default:test.title }}</h1>
   {% if test.description %}<p>{{ test.description }}</p>{% endif %}
   <ul class="facts">
@@ -24,7 +24,12 @@
     {% endif %}
     <form method="post" action="{% url 'taker:session' sitting.code %}" class="stack">
       {% csrf_token %}
+      <input type="hidden" name="attempt_token" value="{{ token }}">
       {% include "delivery/_identity.html" %}
+      <div class="start-notes">
+        <p>{% if time_limit %}{% trans "The questions open when you press Start, and the clock starts then." %}{% else %}{% trans "The questions open when you press Start." %}{% endif %}</p>
+        <p class="muted away-note">{% trans "After that, leaving the test page (for another tab or app) is recorded, and your teacher sees it." %}</p>
+      </div>
       <button type="submit" class="btn btn-primary btn-block">{% trans "Start" %}</button>
     </form>
   {% endif %}

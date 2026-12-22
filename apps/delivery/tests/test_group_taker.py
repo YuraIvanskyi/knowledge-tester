@@ -1,6 +1,5 @@
 """The taker side of a class session: pick your name from the list (no PIN)."""
 
-import json
 import re
 
 import pytest
@@ -16,31 +15,6 @@ from .conftest import make_document, make_revision, make_student, pick, start
 pytestmark = pytest.mark.django_db
 
 
-def token_of(html: str) -> str:
-    return re.search(r'name="attempt_token" value="([0-9a-f-]{36})"', html).group(1)
-
-
-def autosave(client, sitting, token, answers=None, **details):
-    payload = {"answers": answers or {"q1": ["a"]}, "unstarted": True, "attempt_token": token}
-    return client.post(
-        f"/s/{sitting.code}/save/",
-        data=json.dumps({**payload, **details}),
-        content_type="application/json",
-    )
-
-
-def submit(client, sitting, token, **details):
-    data = {
-        "unstarted": "1",
-        "attempt_token": token,
-        "form_sent": "1",
-        "confirm_unanswered": "1",
-        "q_q1": ["a"],
-        **details,
-    }
-    return client.post(f"/s/{sitting.code}/submit/", data)
-
-
 # --- the landing page --------------------------------------------------------------------------
 
 
@@ -48,7 +22,7 @@ def test_landing_page_has_a_class_list_instead_of_a_name_box(client, group_sitti
     html = client.get(f"/s/{group_sitting.code}/").content.decode()
     assert 'name="student"' in html and 'name="tf_name"' not in html
     assert 'name="tf_class"' not in html  # the class is known from the session (UX-10)
-    assert 'name="q_q1"' in html  # the test itself is the landing page
+    assert 'name="q_q1"' not in html  # the questions come after Start
     assert 'name="pin"' not in html
     assert "js/namepicker.js" in html
     names = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', html)
@@ -106,7 +80,7 @@ def test_query_budget_of_the_landing_page(client, group_sitting, django_assert_m
         assert client.get(f"/s/{group_sitting.code}/").status_code == 200
 
 
-# --- starting an attempt, all three paths ------------------------------------------------------
+# --- starting an attempt -----------------------------------------------------------------------
 
 
 def test_start_form_links_the_student(client, group_sitting, pupils):
@@ -121,42 +95,6 @@ def test_start_form_links_the_student(client, group_sitting, pupils):
     assert client.get(f"/s/{group_sitting.code}/take/").status_code == 200
 
 
-def test_autosave_starts_the_attempt_with_the_student(client, group_sitting, pupils):
-    html = client.get(f"/s/{group_sitting.code}/").content.decode()
-    r = autosave(client, group_sitting, token_of(html), student=str(pupils["bob"].pk))
-    assert r.json()["started"] is True
-    attempt = group_sitting.attempts.get()
-    assert attempt.student == pupils["bob"] and attempt.taker["name"] == "Bob Ray"
-    assert f"kt_attempt_{group_sitting.code}" in r.cookies
-
-
-def test_autosave_without_a_pick_does_not_start(client, group_sitting, pupils):
-    html = client.get(f"/s/{group_sitting.code}/").content.decode()
-    r = autosave(client, group_sitting, token_of(html))
-    assert r.json()["started"] is False
-    assert "Please choose your name from the list." in r.json()["errors"]
-    assert group_sitting.attempts.count() == 0
-
-
-def test_submit_starts_the_attempt_with_the_student(client, group_sitting, pupils, grade_calls):
-    token = token_of(client.get(f"/s/{group_sitting.code}/").content.decode())
-    r = submit(client, group_sitting, token, student=str(pupils["ann"].pk))
-    assert r["Location"] == f"/s/{group_sitting.code}/done/"
-    attempt = group_sitting.attempts.get()
-    assert attempt.student == pupils["ann"] and attempt.taker["name"] == "Ann Lee"
-    assert str(attempt.token) == token and attempt.status == Attempt.Status.SUBMITTED
-    assert grade_calls
-
-
-def test_submit_with_a_missing_pick_rerenders_with_answers_kept(client, group_sitting, pupils):
-    token = token_of(client.get(f"/s/{group_sitting.code}/").content.decode())
-    r = submit(client, group_sitting, token, q_q4="kept-answer")
-    html = r.content.decode()
-    assert r.status_code == 200 and "Please choose your name from the list" in html
-    assert 'value="kept-answer"' in html and token in html
-    assert group_sitting.attempts.count() == 0
-
-
 def test_picked_student_stays_selected_after_an_error(client, group_sitting, pupils):
     # a required taker field is empty -> error, the pick must survive the round trip
     seat = {"key": "seat", "label": "Seat", "required": True}
@@ -164,9 +102,7 @@ def test_picked_student_stays_selected_after_an_error(client, group_sitting, pup
     revision = group_sitting.revision
     revision.document["test"]["taker_fields"].append(seat)
     revision.save()
-    token = token_of(client.get(f"/s/{group_sitting.code}/").content.decode())
-    r = submit(client, group_sitting, token, student=str(pupils["bob"].pk))
-    html = r.content.decode()
+    html = pick(client, group_sitting, pupils["bob"]).content.decode()
     assert "Please fill in: Seat" in html
     assert f'<option value="{pupils["bob"].pk}" selected>' in html
 
@@ -174,10 +110,7 @@ def test_picked_student_stays_selected_after_an_error(client, group_sitting, pup
 @pytest.mark.parametrize(
     "who", ["other_class", "inactive", "other_teacher", "garbage", "negative", "unknown", "blank"]
 )
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_a_student_outside_the_class_is_rejected(
-    client, group_sitting, pupils, other_teacher, who, path
-):
+def test_a_student_outside_the_class_is_rejected(client, group_sitting, pupils, other_teacher, who):
     stranger = make_student(other_teacher, None, "Mallory Stranger")
     value = {
         "other_class": pupils["eve"].pk,
@@ -188,14 +121,8 @@ def test_a_student_outside_the_class_is_rejected(
         "unknown": 999999,
         "blank": "",
     }[who]
-    token = token_of(client.get(f"/s/{group_sitting.code}/").content.decode())
-    if path == "form":
-        r = client.post(f"/s/{group_sitting.code}/", {"student": value})
-        assert r.status_code == 200
-    elif path == "autosave":
-        assert autosave(client, group_sitting, token, student=value).json()["started"] is False
-    else:
-        assert submit(client, group_sitting, token, student=str(value)).status_code == 200
+    r = client.post(f"/s/{group_sitting.code}/", {"student": value})
+    assert r.status_code == 200
     assert group_sitting.attempts.count() == 0
     # nothing about the rejected student leaks into the answer
     assert "Mallory" not in client.get(f"/s/{group_sitting.code}/").content.decode()
@@ -217,26 +144,17 @@ def finish(client, sitting):
     )
 
 
-def second_browser_attempt(sitting, student, path):
+def second_browser_attempt(sitting, student):
     """A different browser (no cookie) tries to start for the same student."""
-    other = Client()
-    token = token_of(other.get(f"/s/{sitting.code}/").content.decode())
-    if path == "form":
-        r = pick(other, sitting, student)
-        return r.status_code == 302
-    if path == "autosave":
-        return autosave(other, sitting, token, student=str(student.pk)).json()["started"]
-    r = submit(other, sitting, token, student=str(student.pk))
-    return r.status_code == 302
+    return pick(Client(), sitting, student).status_code == 302
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_one_attempt_per_student_on_every_start_path(client, group_sitting, pupils, path):
+def test_one_attempt_per_student(client, group_sitting, pupils):
     pick(client, group_sitting, pupils["ann"])
     finish(client, group_sitting)
-    assert not second_browser_attempt(group_sitting, pupils["ann"], path)
+    assert not second_browser_attempt(group_sitting, pupils["ann"])
     assert group_sitting.attempts.count() == 1
-    assert second_browser_attempt(group_sitting, pupils["bob"], path)  # another student: fine
+    assert second_browser_attempt(group_sitting, pupils["bob"])  # another student: fine
     assert group_sitting.attempts.count() == 2
 
 
@@ -246,34 +164,33 @@ def test_the_limit_message_is_shown(client, group_sitting, pupils):
     assert "You have already taken this test" in r.content.decode()
 
 
-@pytest.mark.parametrize("path", ["form", "autosave", "submit"])
-def test_an_in_progress_attempt_counts_too(client, group_sitting, pupils, path):
+def test_an_in_progress_attempt_counts_too(client, group_sitting, pupils):
     pick(client, group_sitting, pupils["ann"])  # started, not finished
-    assert not second_browser_attempt(group_sitting, pupils["ann"], path)
+    assert not second_browser_attempt(group_sitting, pupils["ann"])
 
 
 def test_max_attempts_two_allows_exactly_two(teacher, pupils, group):
     revision = make_revision(teacher, make_document(max_attempts=2))
     sitting = services.create_sitting(revision=revision, user=teacher, title="t", group=group)
     for expected in (True, True, False):
-        assert second_browser_attempt(sitting, pupils["ann"], "form") is expected
+        assert second_browser_attempt(sitting, pupils["ann"]) is expected
     assert sitting.attempts.filter(student=pupils["ann"]).count() == 2
 
 
 def test_voided_attempts_do_not_count(client, group_sitting, pupils):
     pick(client, group_sitting, pupils["ann"])
     Attempt.objects.update(status=Attempt.Status.VOIDED)
-    assert second_browser_attempt(group_sitting, pupils["ann"], "form")
+    assert second_browser_attempt(group_sitting, pupils["ann"])
 
 
 def test_an_unlinked_attempt_with_the_same_name_counts(group_sitting, pupils):
     services.start_attempt(group_sitting, {"name": "ann  LEE"})  # e.g. imported or typed earlier
-    assert not second_browser_attempt(group_sitting, pupils["ann"], "form")
+    assert not second_browser_attempt(group_sitting, pupils["ann"])
 
 
 def test_an_attempt_the_teacher_gave_to_someone_else_does_not_count(group_sitting, pupils):
     services.start_attempt(group_sitting, {"name": "Ann Lee"}, student=pupils["bob"])
-    assert second_browser_attempt(group_sitting, pupils["ann"], "form")
+    assert second_browser_attempt(group_sitting, pupils["ann"])
 
 
 def test_shared_computer_next_student_can_pick_their_own_name(client, group_sitting, pupils):

@@ -11,8 +11,8 @@ Standard library only, so it runs from any Python 3.12 without the project's env
        and run:
          python scripts/load_test.py --base http://127.0.0.1:8300 --code ABC123 --students 32
 
-Each simulated student behaves like the real page: GET the test page, autosave the first answer
-(which starts the attempt), keep autosaving a few more answers with think time in between, then
+Each simulated student behaves like the real page: GET the start page, press Start (which starts
+the attempt and leads to the questions), autosave a few answers with think time in between, then
 post the whole form to submit. With --teacher (user:password) a teacher also polls the live
 stats endpoint of the session every second, as an open share screen does.
 
@@ -124,7 +124,7 @@ def student(index: int, args, start_gate: threading.Barrier) -> None:
     client = Client(args.base)
     rng = random.Random(index)
     code = args.code
-    status, page, _ = client.request("GET test page", f"/s/{code}/")
+    status, page, _ = client.request("GET start page", f"/s/{code}/")
     if status != 200:
         start_gate.abort()  # the others would wait for this student forever
         return
@@ -132,25 +132,33 @@ def student(index: int, args, start_gate: threading.Barrier) -> None:
     if not token:
         token = re.search(r'value="([^"]+)"[^>]*name="attempt_token"', page)
     token = token.group(1) if token else ""
+    start_gate.wait()  # everybody presses Start at the same moment, like a class told to begin
+    status, page, final = client.request(
+        "POST start (+ test page)",
+        f"/s/{code}/",
+        data={
+            "csrfmiddlewaretoken": client.csrf(),
+            "attempt_token": token,
+            "tf_name": f"Load Student {index:02d}",
+        },
+    )
+    if status != 200 or "/take/" not in final:
+        fail(f"student {index}: Start did not lead to the test page ({final})")
+        return
     fields = form_fields(page)
     answers = {}
     for name, (kind, values) in fields.items():
         answers[name] = rng.choice(values) if kind == "choice" else "0.75"
-    first_name = f"Load Student {index:02d}"
-    start_gate.wait()  # everybody starts at the same moment, like a class told to begin
 
-    payload = {"unstarted": True, "tf_name": first_name, "attempt_token": token}
     names = list(fields)
     for n in range(min(args.saves, len(names))):
         # the page sends only what changed; sending everything so far is the heavier case
-        payload["answers"] = {name[2:]: answers[name] for name in names[: n + 1]}
-        client.request("autosave", f"/s/{code}/save/", json_body=dict(payload))
-        payload.pop("unstarted", None)
+        batch = {name[2:]: answers[name] for name in names[: n + 1]}
+        client.request("autosave", f"/s/{code}/save/", json_body={"answers": batch})
         time.sleep(rng.uniform(0.2, args.think))
     form = {
         "csrfmiddlewaretoken": client.csrf(),
         "form_sent": "1",
-        "attempt_token": token,
         "confirm_unanswered": "1",
     }
     form.update(answers)
@@ -213,14 +221,14 @@ def main() -> int:
     wall = time.perf_counter() - started
 
     print(f"{args.students} students, {wall:.1f} s wall time\n")
-    print(f"{'request':22} {'count':>6} {'p50':>8} {'p95':>8} {'max':>8}")
+    print(f"{'request':26} {'count':>6} {'p50':>8} {'p95':>8} {'max':>8}")
     slowest = 0.0
     for kind, values in sorted(timings.items()):
         values.sort()
         p95 = values[min(len(values) - 1, int(len(values) * 0.95))]
         slowest = max(slowest, values[-1])
         print(
-            f"{kind:22} {len(values):6} {statistics.median(values):8.3f} {p95:8.3f} "
+            f"{kind:26} {len(values):6} {statistics.median(values):8.3f} {p95:8.3f} "
             f"{values[-1]:8.3f}"
         )
     print(f"\nerrors: {len(errors)}")

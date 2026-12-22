@@ -29,7 +29,7 @@ def pages(teacher):
     out = []
 
     browser = Client()
-    out.append(browser.get(f"/s/{free.code}/"))  # the test page as landing page
+    out.append(browser.get(f"/s/{free.code}/"))  # the start page
     browser.post(f"/s/{free.code}/", {"tf_name": "Ann Lee"})
     out.append(browser.get(f"/s/{free.code}/take/"))
     out.append(
@@ -40,7 +40,7 @@ def pages(teacher):
     )
     services.void_attempt(free.attempts.get())
     out.append(browser.get(f"/s/{free.code}/done/"))  # cancelled, retry link
-    out.append(browser.get(f"/s/{free.code}/"))  # cancelled note on the fresh test page
+    out.append(browser.get(f"/s/{free.code}/"))  # cancelled note on the start page
 
     pupil = Client()
     out.append(pupil.get(f"/s/{klass.code}/"))

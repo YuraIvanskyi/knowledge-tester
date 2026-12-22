@@ -123,9 +123,8 @@
     }
   }
 
-  // The attempt may start after page load (first autosave); autosave.js then calls this.
-  // Called again with every answer from the server: a clearly different value means the
-  // teacher changed the deadline, and the countdown follows it.
+  // Called at page load and again with every answer from the server (autosave.js, sync): a
+  // clearly different value means the teacher changed the deadline, and the countdown follows.
   window.ktStartTimer = function (seconds) {
     if (typeof seconds !== "number") return;
     var fresh = Date.now() + seconds * 1000;

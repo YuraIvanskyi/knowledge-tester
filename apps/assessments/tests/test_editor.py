@@ -470,7 +470,6 @@ def test_preview_post_only_rerenders_and_keeps_answers(client_t, previewable):
         url,
         {
             "form_sent": "1",
-            "unstarted": "1",
             "attempt_token": str(token),
             "q_q1": pick,
             "q_q2": "Kyiv",

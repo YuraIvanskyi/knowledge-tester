@@ -54,18 +54,14 @@ def _get_attempt(request, sitting: Sitting) -> Attempt | None:
     return attempt
 
 
-def _attempt_of_page(request, sitting: Sitting, page_token) -> tuple[Attempt | None, bool]:
-    """The attempt of this browser: its cookie, or else the attempt whose token the posting page
-    carries (that token becomes the cookie, so it is the same secret). The fallback covers a
-    request that leaves before the Set-Cookie of the first one has arrived. Returns
-    (attempt or None, True when it was found by the page token and the cookie must be set)."""
-    attempt = _get_attempt(request, sitting)
-    if attempt is None and page_token is not None:
-        attempt = Attempt.objects.filter(sitting=sitting, token=page_token).first()
-        if attempt is not None:
-            attempt.sitting = sitting
-        return attempt, attempt is not None
-    return attempt, False
+def _started_with(sitting: Sitting, token: uuid.UUID) -> Attempt | None:
+    """The running attempt that this copy of the start page has already started (Start tapped
+    twice, the first response lost on the way). The token was given to that page only and becomes
+    the cookie, so it is the same secret. A finished or cancelled attempt is never joined: an old
+    copy of the page (the browser's Back) may be used by the next student."""
+    return Attempt.objects.filter(
+        sitting=sitting, token=token, status=Attempt.Status.IN_PROGRESS
+    ).first()
 
 
 def _set_cookie(response, sitting: Sitting, attempt: Attempt):
@@ -180,7 +176,7 @@ def _skipped_in_group(key: str) -> bool:
 
 
 def _identity_context(sitting, test, data) -> dict:
-    """Who-are-you part of the landing page, shared by the test page and the Start form.
+    """Who-are-you part of the start page (and of the teacher's preview).
 
     Free-name sessions ask the typed fields as before. Group-bound sessions replace the typed
     `name` field by the class list (names only, see apps.delivery.roster) and, with a PIN, ask
@@ -202,25 +198,16 @@ def _identity_context(sitting, test, data) -> dict:
     return context
 
 
-def _render_unstarted(
-    request,
-    sitting,
-    test,
-    errors=None,
-    data=None,
-    token=None,
-    preview=None,
-    cancelled=False,
-    variant=None,
-):
-    """The test itself as the landing page: identity fields on top, questions below.
-    The attempt is created on the first autosave or on submit, using this page's token.
-    The token also decides the variant, so the attempt gets the questions shown here.
-    `variant` forces one (teacher preview only)."""
-    data = data if data is not None else {}
+def render_preview(request, test: dict, preview: dict):
+    """The test page as a taker sees it after Start, for a teacher. Nothing is stored.
+
+    `preview` = {"url": where the form posts back to, "back_url": link back to the editor,
+    "variant": the variant to show}. What the start page asks is shown above the questions.
+    Posting only re-renders the page with the answers kept (same token: same shuffle)."""
+    data = request.POST if request.method == "POST" else {}
     full_test = test
-    token = token or services.new_token(sitting, full_test)
-    variant_id = variant or test_variants.for_token(full_test, token)
+    token = _parse_token(data.get("attempt_token")) or services.new_token(None, full_test)
+    variant_id = preview.get("variant") or test_variants.for_token(full_test, token)
     test = test_variants.view(full_test, variant_id)
     order, option_orders = services.shuffled_orders(test, str(token))
     stub = SimpleNamespace(question_order=order, option_orders=option_orders)
@@ -231,44 +218,22 @@ def _render_unstarted(
         values[qid] = services.clean_value(q, raw)
     questions = _build_questions(stub, test, values)
     context = {
-        **_identity_context(sitting, test, data),
-        "sitting": sitting,
+        **_identity_context(None, test, data),
+        "sitting": None,
         "test": test,
-        "unstarted": True,
         "token": token,
-        "errors": errors or [],
         "questions": questions,
         "total": len(questions),
         "answered": sum(1 for q in questions if q["value"] is not None),
         "seconds_left": None,
-        "time_limit": services.time_limit_minutes(test),  # clock starts with the attempt
+        "time_limit": services.time_limit_minutes(test),
         "variant_label": test_variants.label(full_test, variant_id),
         "one_per_page": _one_per_page(test),
         "missing": [],
         "unanswered": [],
         "preview": preview,
-        "cancelled": cancelled,
     }
     return render(request, "delivery/take.html", context)
-
-
-def render_preview(request, test: dict, preview: dict):
-    """The test page exactly as a taker sees it, for a teacher. Nothing is stored.
-
-    `preview` = {"url": where the form posts back to, "back_url": link back to the editor}.
-    Posting only re-renders the page with the answers kept.
-    """
-    posted = request.POST if request.method == "POST" else None
-    token = _parse_token(posted.get("attempt_token")) if posted is not None else None
-    return _render_unstarted(
-        request,
-        None,
-        test,
-        data=posted,
-        token=token,
-        preview=preview,
-        variant=preview.get("variant"),
-    )
 
 
 # --- entering and starting ---------------------------------------------------------------------
@@ -288,10 +253,9 @@ def enter(request):
 def _start_errors(data, sitting: Sitting, test: dict, fields: list[dict]):
     """Validate identity fields + access code from a QueryDict or plain dict.
 
-    The one place every way of starting an attempt goes through (Start form, first autosave,
-    first submit). Returns (errors, taker values, picked student or None). In a group-bound
-    session the student comes from the class list (never a typed name), the PIN is checked when
-    required, and `max_attempts` is counted per student."""
+    Returns (errors, taker values, picked student or None). In a group-bound session the student
+    comes from the class list (never a typed name), the PIN is checked when required, and
+    `max_attempts` is counted per student."""
     errors, taker = [], {}
     group_mode = roster.is_group_bound(sitting)
     if sitting.access_code and (
@@ -325,6 +289,9 @@ def _start_errors(data, sitting: Sitting, test: dict, fields: list[dict]):
 
 
 def session(request, code: str):
+    """The start page: who is taking the test, what to expect, and the Start button. The questions
+    are never here. Start (POST) creates the attempt, so the clock and everything recorded about
+    the attempt begin at that moment, whatever the student does with the questions."""
     sitting = _get_sitting(code)
     test = sitting.revision.test
     attempt = _get_attempt(request, sitting)
@@ -357,19 +324,28 @@ def session(request, code: str):
         "previous": attempt,
         "cancelled": cancelled,
     }
-    if not closed and request.method != "POST" and not sitting.access_code:
-        return _render_unstarted(request, sitting, test, cancelled=cancelled)
-    # With an access code the questions stay hidden until it has been entered: the Start form
-    # below (identity + code, no questions) is the landing page, and posting it starts the attempt.
-    if closed or request.method != "POST":
+    if closed:
         return render(request, "delivery/session.html", context)
 
-    errors, taker, student = _start_errors(request.POST, sitting, test, fields)
-    if errors:
+    # The page's token becomes the attempt's: a second tap on Start joins the first one. It also
+    # decides the variant (services.new_token hands them out in turn).
+    token = _parse_token(posted.get("attempt_token")) or services.new_token(sitting, test)
+    context["token"] = token
+    if request.method != "POST":
+        return render(request, "delivery/session.html", context)
+
+    started = _started_with(sitting, token)
+    if started is None:
+        errors, taker, student = _start_errors(request.POST, sitting, test, fields)
+        if errors:
+            # The other tap may have won while this one was checked ("already taken").
+            started = _started_with(sitting, token)
+        else:
+            started = services.start_attempt(sitting, taker, token=token, student=student)
+    if started is None:
         context["errors"] = errors
         return render(request, "delivery/session.html", context)
-    new_attempt = services.start_attempt(sitting, taker, student=student)
-    return _set_cookie(redirect("taker:take", code=sitting.code), sitting, new_attempt)
+    return _set_cookie(redirect("taker:take", code=sitting.code), sitting, started)
 
 
 # --- taking ------------------------------------------------------------------------------------
@@ -387,9 +363,8 @@ def take(request, code: str):
 
 @require_POST
 def save(request, code: str):
-    """Autosave endpoint: JSON {"answers": {question_id: value}}. Never required for submit.
-    Before the attempt exists (the test page is the landing page), a payload with
-    "unstarted": true plus the tf_* fields starts it as soon as the details are valid."""
+    """Autosave endpoint: JSON {"answers": {question_id: value}}. Never required for submit,
+    and never starts an attempt (the start page does, see `session`)."""
     sitting = _get_sitting(code)
     try:
         payload = json.loads(request.body or b"{}")
@@ -398,21 +373,9 @@ def save(request, code: str):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         return JsonResponse({"error": "bad request"}, status=400)
-    attempt, created = _attempt_of_page(
-        request, sitting, _parse_token(payload.get("attempt_token"))
-    )
-
-    if attempt is None or (attempt.is_finished and payload.get("unstarted")):
-        if not payload.get("unstarted") or sitting.status == Sitting.Status.CLOSED:
-            return JsonResponse({"error": "no attempt"}, status=403)
-        test = sitting.revision.test
-        errors, taker, student = _start_errors(payload, sitting, test, services.taker_fields(test))
-        if errors:
-            return JsonResponse({"started": False, "errors": errors})
-        attempt = services.start_attempt(
-            sitting, taker, token=_parse_token(payload.get("attempt_token")), student=student
-        )
-        created = True
+    attempt = _get_attempt(request, sitting)
+    if attempt is None:
+        return JsonResponse({"error": "no attempt"}, status=403)
 
     if not attempt.is_finished and services.is_past_deadline(attempt, services.SUBMIT_GRACE):
         services.finalize(attempt, Attempt.Status.AUTO_SUBMITTED)
@@ -420,15 +383,13 @@ def save(request, code: str):
         url = reverse("taker:done", kwargs={"code": sitting.code})
         return JsonResponse({"done": True, "url": url}, status=409)
     services.save_answers(attempt, attempt.test, answers)
-    response = JsonResponse(
+    return JsonResponse(
         {
             "done": False,
-            "started": True,
             "answered": len(services.answered_ids(attempt)),
             "left": _seconds_left(attempt),
         }
     )
-    return _set_cookie(response, sitting, attempt) if created else response
 
 
 def _as_int(raw) -> int:
@@ -442,11 +403,8 @@ def _as_int(raw) -> int:
 def away(request, code: str):
     """The page reports that the taker left it (another tab or app) and came back.
 
-    JSON {"attempt_token": "...", "count": n, "seconds": s}: deltas since the last report.
-    Replies {"recorded": true} once added to the attempt. {"recorded": false} means there is no
-    attempt yet (the landing page before the first save) or it is finished: the page keeps an
-    unrecorded report and sends it again after the attempt has started. Never sets a cookie and
-    never starts an attempt."""
+    JSON {"count": n, "seconds": s}: deltas since the last report. {"recorded": false} means the
+    attempt is finished or not this browser's. Never sets a cookie and never starts an attempt."""
     sitting = _get_sitting(code)
     try:
         payload = json.loads(request.body or b"{}")
@@ -454,9 +412,7 @@ def away(request, code: str):
             raise ValueError
     except (ValueError, TypeError):
         return JsonResponse({"error": "bad request"}, status=400)
-    attempt, _from_page = _attempt_of_page(
-        request, sitting, _parse_token(payload.get("attempt_token"))
-    )
+    attempt = _get_attempt(request, sitting)
     if attempt is None or attempt.is_finished:
         return JsonResponse({"recorded": False})
     recorded = services.record_away(
@@ -479,40 +435,13 @@ def _posted_values(request, test: dict) -> dict[str, object]:
 @require_POST
 def submit(request, code: str):
     sitting = _get_sitting(code)
-    test = sitting.revision.test
-    token = _parse_token(request.POST.get("attempt_token"))
-    attempt, created = _attempt_of_page(request, sitting, token)
-
-    if attempt is not None and token is not None and attempt.token == token:
-        pass  # the attempt shown on this page (autosave started it, or a repeated submit)
-    elif attempt is None or attempt.is_finished:
-        if attempt is not None and not request.POST.get("unstarted"):
-            return redirect("taker:done", code=sitting.code)  # repeated submit: idempotent
-        if attempt is not None and sitting.status == Sitting.Status.CLOSED:
-            return redirect("taker:done", code=sitting.code)
-        if not request.POST.get("unstarted") or sitting.status == Sitting.Status.CLOSED:
-            return redirect("taker:session", code=sitting.code)
-        errors, taker, student = _start_errors(
-            request.POST, sitting, test, services.taker_fields(test)
-        )
-        if errors:
-            return _render_unstarted(
-                request, sitting, test, errors=errors, data=request.POST, token=token
-            )
-        attempt = services.start_attempt(sitting, taker, token=token, student=student)
-        created = True
-        # Departures the page saw before the attempt existed could not be reported yet
-        # (static/js/away.js keeps them in two hidden fields): count them now.
-        away_count = _as_int(request.POST.get("away_count"))
-        services.record_away(attempt, away_count, _as_int(request.POST.get("away_seconds")))
-
-    def reply(response):
-        return _set_cookie(response, sitting, attempt) if created else response
-
+    attempt = _get_attempt(request, sitting)
+    if attempt is None:
+        return redirect("taker:session", code=sitting.code)
     if attempt.is_finished:
-        return reply(redirect("taker:done", code=sitting.code))
+        return redirect("taker:done", code=sitting.code)  # repeated submit: idempotent
 
-    test = attempt.test  # from here on: this taker's variant
+    test = attempt.test  # this taker's variant
     within_grace = not services.is_past_deadline(attempt, services.SUBMIT_GRACE)
     # Only overwrite autosaved answers when the full form was actually posted.
     if request.POST.get("form_sent") and within_grace:
@@ -523,22 +452,22 @@ def submit(request, code: str):
     timer_done = request.POST.get("timer_expired") == "1" and services.timer_ran_out(attempt)
     if services.is_past_deadline(attempt) or timer_done:
         services.finalize(attempt, Attempt.Status.AUTO_SUBMITTED)
-        return reply(redirect("taker:done", code=sitting.code))
+        return redirect("taker:done", code=sitting.code)
 
     answered = services.answered_ids(attempt)
     questions = _build_questions(attempt, test, {})
     missing = [q for q in questions if q["required"] and q["id"] not in answered]
     if missing:
-        return reply(_render_take(request, sitting, attempt, missing=missing))
+        return _render_take(request, sitting, attempt, missing=missing)
 
     # Ask once before finishing with questions left empty. The deadline branch above and the
     # timer's automatic submit (which posts confirm_unanswered=1) never ask.
     unanswered = [q for q in questions if q["id"] not in answered]
     if unanswered and not request.POST.get("confirm_unanswered"):
-        return reply(_render_take(request, sitting, attempt, unanswered=unanswered))
+        return _render_take(request, sitting, attempt, unanswered=unanswered)
 
     services.finalize(attempt, Attempt.Status.SUBMITTED)
-    return reply(redirect("taker:done", code=sitting.code))
+    return redirect("taker:done", code=sitting.code)
 
 
 # --- done --------------------------------------------------------------------------------------
@@ -617,7 +546,7 @@ def done(request, code: str):
 @require_POST
 def another(request, code: str):
     """ "Another student on this device": forget this browser's finished attempt, so the next
-    student gets the test page and types (or picks) their own name. The attempt limits per name
+    student gets the start page and types (or picks) their own name. The attempt limits per name
     and per student still apply. An attempt still in progress is never dropped this way."""
     sitting = _get_sitting(code)
     attempt = _get_attempt(request, sitting)

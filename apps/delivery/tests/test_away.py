@@ -47,17 +47,8 @@ def test_endpoint_records_for_the_cookie_attempt(client, sitting):
     assert (attempt.away_count, attempt.away_seconds) == (1, 7)
 
 
-def test_endpoint_finds_the_attempt_by_page_token(client, sitting):
-    attempt = services.start_attempt(sitting, {"name": "Ann"})
-    r = report(client, sitting, attempt_token=str(attempt.token), count=2, seconds=3)
-    assert r.json() == {"recorded": True}
-    attempt.refresh_from_db()
-    assert attempt.away_count == 2
-    assert f"kt_attempt_{sitting.code}" not in r.cookies  # never sets a cookie
-
-
 def test_endpoint_without_attempt_records_nothing(client, sitting):
-    r = report(client, sitting, attempt_token="not-a-token", count=1, seconds=3)
+    r = report(client, sitting, count=1, seconds=3)
     assert r.json() == {"recorded": False}
     assert not Attempt.objects.exists()  # never starts an attempt
 

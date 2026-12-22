@@ -37,13 +37,8 @@ def submit_buttons(html: str) -> list[str]:
 # --- F-01: Submit is not in the bottom bar -----------------------------------------------------
 
 
-@pytest.mark.parametrize("unstarted", [True, False])
-def test_submit_sits_after_the_questions_not_in_the_bar(client, sitting, unstarted):
-    html = (
-        client.get(f"/s/{sitting.code}/").content.decode()
-        if unstarted
-        else take_page(client, sitting)
-    )
+def test_submit_sits_after_the_questions_not_in_the_bar(client, sitting):
+    html = take_page(client, sitting)
     bar = sticky_bar(html)
     assert "<button" not in bar and 'id="answered-count"' in bar and 'id="save-status"' in bar
     assert 'id="timer"' in bar
@@ -142,7 +137,7 @@ def test_a_single_question_test_hides_the_navigator(client, teacher):
     doc = make_document()
     doc["test"]["questions"] = doc["test"]["questions"][:1]
     sitting = services.create_sitting(revision=make_revision(teacher, doc), user=teacher, title="")
-    html = client.get(f"/s/{sitting.code}/").content.decode()
+    html = take_page(client, sitting)
     assert re.search(r'<nav class="qnav[^"]*" id="qnav"[^>]*\shidden', html)
 
 
@@ -151,7 +146,7 @@ def test_a_single_question_test_hides_the_navigator(client, teacher):
 
 def test_one_question_per_page_flag_and_pager(client, make_sitting):
     paged = make_sitting(one_question_per_page=True)
-    html = client.get(f"/s/{paged.code}/").content.decode()
+    html = take_page(client, paged)
     form = re.search(r"<form[^>]*id=\"take-form\"[^>]*>", html, re.S).group(0)
     assert 'data-one-per-page="1"' in form
     assert 'id="pager"' in html and "pager-next" in html
@@ -160,7 +155,7 @@ def test_one_question_per_page_flag_and_pager(client, make_sitting):
     assert not re.search(r'<fieldset class="question"[^>]*hidden', html)
 
     plain = make_sitting(one_question_per_page=False)
-    html = Client().get(f"/s/{plain.code}/").content.decode()
+    html = take_page(Client(), plain)
     assert "data-one-per-page" not in html and 'id="pager"' not in html
 
 
@@ -177,22 +172,21 @@ def test_preview_pages_too_and_sends_nothing(client, teacher):
 # --- F-04: leaving the page, the page side -----------------------------------------------------
 
 
-@pytest.mark.parametrize("unstarted", [True, False])
-def test_page_reports_leaving_and_says_so(client, sitting, unstarted):
-    html = (
-        client.get(f"/s/{sitting.code}/").content.decode()
-        if unstarted
-        else take_page(client, sitting)
-    )
+def test_page_reports_leaving_and_says_so(client, sitting):
+    html = take_page(client, sitting)
     assert f'data-away-url="/s/{sitting.code}/away/"' in html
     assert "js/away.js" in html
     assert "Leaving this page (for another tab or app) is recorded" in html
 
 
-def test_autosave_announces_the_started_attempt_for_away_js():
-    autosave = (STATIC / "js" / "autosave.js").read_text(encoding="utf-8")
+def test_the_start_page_warns_that_leaving_is_recorded_but_does_not_watch_yet(client, sitting):
+    html = client.get(f"/s/{sitting.code}/").content.decode()
+    assert "leaving the test page (for another tab or app) is recorded" in html
+    assert "js/away.js" not in html and "data-away-url" not in html
+
+
+def test_away_js_sends_reliably_and_not_from_the_preview():
     away = (STATIC / "js" / "away.js").read_text(encoding="utf-8")
-    assert '"kt:started"' in autosave and '"kt:started"' in away
     assert "keepalive" in away and "X-CSRFToken" in away and "data-preview" in away
 
 

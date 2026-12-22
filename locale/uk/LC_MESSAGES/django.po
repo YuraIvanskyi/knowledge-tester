@@ -201,31 +201,31 @@ msgstr "Ваш обліковий запис готовий. Ласкаво пр
 msgid "Too many failed sign-in attempts. Wait a few minutes."
 msgstr "Забагато невдалих спроб входу. Зачекайте кілька хвилин."
 
-#: apps/assessments/editing.py:246
+#: apps/assessments/editing.py:251
 msgid "Points must be a number, for example 1 or 1.5."
 msgstr "Бали мають бути числом, наприклад 1 або 1,5."
 
-#: apps/assessments/editing.py:270
+#: apps/assessments/editing.py:275
 msgid "The penalty must be a number between 0 and 1."
 msgstr "Штраф має бути числом від 0 до 1."
 
-#: apps/assessments/editing.py:278
+#: apps/assessments/editing.py:283
 msgid "The number of answers to choose must be a whole number."
 msgstr "Кількість відповідей, які треба вибрати, має бути цілим числом."
 
-#: apps/assessments/editing.py:290
+#: apps/assessments/editing.py:295
 msgid "The tolerance must be a number."
 msgstr "Допуск має бути числом."
 
-#: apps/assessments/editing.py:496
+#: apps/assessments/editing.py:501
 msgid "The time limit must be a whole number of minutes, or empty."
 msgstr "Обмеження часу має бути цілою кількістю хвилин або порожнім."
 
-#: apps/assessments/editing.py:501
+#: apps/assessments/editing.py:506
 msgid "The number of attempts must be a whole number, at least 1."
 msgstr "Кількість спроб має бути цілим числом, не менше 1."
 
-#: apps/assessments/editing.py:505
+#: apps/assessments/editing.py:510
 msgid "The pass mark must be a percentage between 0 and 100."
 msgstr "Прохідний бал має бути відсотком від 0 до 100."
 
@@ -476,11 +476,11 @@ msgstr "Будь ласка, введіть свій PIN-код."
 msgid "The PIN is not correct."
 msgstr "PIN-код неправильний."
 
-#: apps/delivery/roster.py:158 apps/delivery/taker_views.py:317
+#: apps/delivery/roster.py:158 apps/delivery/taker_views.py:281
 msgid "Please choose your name from the list."
 msgstr "Будь ласка, оберіть своє ім’я зі списку."
 
-#: apps/delivery/roster.py:164 apps/delivery/taker_views.py:323
+#: apps/delivery/roster.py:164 apps/delivery/taker_views.py:287
 msgid "You have already taken this test."
 msgstr "Ви вже проходили цей тест."
 
@@ -489,46 +489,46 @@ msgstr "Ви вже проходили цей тест."
 msgid "Full name"
 msgstr "Прізвище та ім’я"
 
-#: apps/delivery/services.py:426
+#: apps/delivery/services.py:425
 msgid "%(h)d h %(m)d min"
 msgstr "%(h)d год %(m)d хв"
 
-#: apps/delivery/services.py:428
+#: apps/delivery/services.py:427
 msgid "%(m)d min %(s)d s"
 msgstr "%(m)d хв %(s)d с"
 
-#: apps/delivery/services.py:429
+#: apps/delivery/services.py:428
 msgid "%(s)d s"
 msgstr "%(s)d с"
 
-#: apps/delivery/services.py:446
+#: apps/delivery/services.py:445
 msgid "Left the test page %(count)d time, %(time)s in total"
 msgid_plural "Left the test page %(count)d times, %(time)s in total"
 msgstr[0] "Сторінку тесту залишено %(count)d раз, разом %(time)s"
 msgstr[1] "Сторінку тесту залишено %(count)d рази, разом %(time)s"
 msgstr[2] "Сторінку тесту залишено %(count)d разів, разом %(time)s"
 
-#: apps/delivery/taker_views.py:300
+#: apps/delivery/taker_views.py:264
 msgid "The access code is not correct."
 msgstr "Код доступу неправильний."
 
-#: apps/delivery/taker_views.py:309
+#: apps/delivery/taker_views.py:273
 msgid "Please fill in: %(field)s."
 msgstr "Будь ласка, заповніть поле: %(field)s."
 
-#: apps/delivery/taker_views.py:550
+#: apps/delivery/taker_views.py:479
 msgid "Not answered"
 msgstr "Без відповіді"
 
-#: apps/delivery/taker_views.py:553
+#: apps/delivery/taker_views.py:482
 msgid "Awaiting review"
 msgstr "Очікує перевірки"
 
-#: apps/delivery/taker_views.py:557
+#: apps/delivery/taker_views.py:486
 msgid "Incorrect"
 msgstr "Неправильно"
 
-#: apps/delivery/taker_views.py:558 apps/reports/data.py:141
+#: apps/delivery/taker_views.py:487 apps/reports/data.py:141
 msgid "Partly correct"
 msgstr "Частково правильно"
 
@@ -1218,7 +1218,7 @@ msgid "Test settings"
 msgstr "Налаштування тесту"
 
 #: templates/assessments/detail.html:53 templates/assessments/list.html:24
-#: templates/assessments/list.html:34 templates/delivery/take.html:44
+#: templates/assessments/list.html:34 templates/delivery/take.html:33
 #: templates/reports/session.html:108
 msgid "Questions"
 msgstr "Запитання"
@@ -1238,7 +1238,7 @@ msgstr "кожен учень отримує один із них, по черз
 #: templates/assessments/detail.html:57 templates/assessments/detail.html:65
 #: templates/assessments/import.html:71 templates/assessments/import.html:76
 #: templates/delivery/create.html:10 templates/delivery/pick.html:20
-#: templates/delivery/session.html:11 templates/delivery/take.html:18
+#: templates/delivery/session.html:11
 msgid "%(n)s question"
 msgid_plural "%(n)s questions"
 msgstr[0] "%(n)s запитання"
@@ -2343,7 +2343,7 @@ msgstr[2] "%(n)s відповідей очікують перевірки вчи
 msgid "Answers"
 msgstr "Відповіді"
 
-#: templates/delivery/done.html:37 templates/delivery/take.html:62 templates/delivery/take.html:65
+#: templates/delivery/done.html:37 templates/delivery/take.html:51 templates/delivery/take.html:54
 msgid "Your answer"
 msgstr "Ваша відповідь"
 
@@ -2533,7 +2533,7 @@ msgstr "До тестів"
 msgid "This session is closed. It no longer accepts answers."
 msgstr "Цю сесію закрито. Вона більше не приймає відповідей."
 
-#: templates/delivery/session.html:18 templates/delivery/take.html:27
+#: templates/delivery/session.html:18
 msgid "Your teacher cancelled your previous attempt. You can start again below."
 msgstr "Вчитель скасував вашу попередню спробу. Нижче можна почати знову."
 
@@ -2541,7 +2541,20 @@ msgstr "Вчитель скасував вашу попередню спробу
 msgid "You have already submitted this test once. You can take it again below."
 msgstr "Ви вже надсилали цей тест. Нижче можна пройти його ще раз."
 
-#: templates/delivery/session.html:28
+#: templates/delivery/session.html:30
+msgid "The questions open when you press Start, and the clock starts then."
+msgstr "Питання відкриються, коли ви натиснете «Розпочати». Тоді ж почнеться відлік часу."
+
+#: templates/delivery/session.html:30
+msgid "The questions open when you press Start."
+msgstr "Питання відкриються, коли ви натиснете «Розпочати»."
+
+#: templates/delivery/session.html:31
+msgid ""
+"After that, leaving the test page (for another tab or app) is recorded, and your teacher sees it."
+msgstr "Після цього вихід зі сторінки тесту (в іншу вкладку чи застосунок) фіксується, і вчитель це бачить."
+
+#: templates/delivery/session.html:33
 msgid "Start"
 msgstr "Розпочати"
 
@@ -2627,8 +2640,7 @@ msgstr "Ще ніхто не приєднався."
 msgid "Name"
 msgstr "Ім’я"
 
-#: templates/delivery/share.html:90 templates/delivery/share.html:99
-#: templates/delivery/take.html:109
+#: templates/delivery/share.html:90 templates/delivery/share.html:99 templates/delivery/take.html:98
 msgid "Answered"
 msgstr "Дано відповідей"
 
@@ -2669,82 +2681,83 @@ msgstr "Так учні бачать тест. Нічого не зберіга�
 msgid "Answering as"
 msgstr "Ви відповідаєте як"
 
-#: templates/delivery/take.html:19
-msgid "Time limit: %(time_limit)s min. The clock starts when you begin answering."
-msgstr "Ліміт часу: %(time_limit)s хв. Відлік починається, коли ви розпочнете відповідати."
-
-#: templates/delivery/take.html:20
+#: templates/delivery/take.html:17
 msgid "Leaving this page (for another tab or app) is recorded, and your teacher sees it."
 msgstr "Вихід із цієї сторінки (в іншу вкладку чи застосунок) фіксується, і вчитель це бачить."
 
-#: templates/delivery/take.html:44 templates/delivery/take.html:45
+#: templates/delivery/take.html:28
+msgid ""
+"The student fills this in on the start page and presses Start. The questions come after that."
+msgstr "Учень заповнює це на стартовій сторінці й натискає «Розпочати». Питання з'являються після цього."
+
+#: templates/delivery/take.html:33 templates/delivery/take.html:34
 msgid "answered"
 msgstr "є відповідь"
 
-#: templates/delivery/take.html:45 templates/delivery/take.html:82 templates/delivery/take.html:88
+#: templates/delivery/take.html:34 templates/delivery/take.html:71 templates/delivery/take.html:77
 msgid "Question %(n)s"
 msgstr "Запитання %(n)s"
 
-#: templates/delivery/take.html:50
+#: templates/delivery/take.html:39
 msgid "required"
 msgstr "обов’язкове"
 
-#: apps/reports/paper_pdf.py:149 templates/delivery/take.html:53
+#: apps/reports/paper_pdf.py:149 templates/delivery/take.html:42
 msgid "Choose exactly %(n)s."
 msgstr "Оберіть рівно %(n)s."
 
-#: apps/reports/paper_pdf.py:147 templates/delivery/take.html:53
+#: apps/reports/paper_pdf.py:147 templates/delivery/take.html:42
 msgid "Select all that apply."
 msgstr "Позначте всі правильні варіанти."
 
-#: templates/delivery/take.html:74
+#: templates/delivery/take.html:63
 msgctxt "question"
 msgid "Previous"
 msgstr "Попереднє"
 
-#: templates/delivery/take.html:75
+#: templates/delivery/take.html:64
 msgctxt "question"
 msgid "Next"
 msgstr "Наступне"
 
-#: templates/delivery/take.html:81 templates/delivery/take.html:96
+#: templates/delivery/take.html:70 templates/delivery/take.html:85
 msgid "Please answer these required questions before you submit:"
 msgstr "Перш ніж надсилати, дайте відповідь на ці обов’язкові запитання:"
 
-#: templates/delivery/take.html:86 templates/delivery/take.html:100
+#: templates/delivery/take.html:75 templates/delivery/take.html:89
 msgid "You have answered %(done)s of %(total)s questions."
 msgstr "Ви відповіли на %(done)s із %(total)s запитань."
 
-#: templates/delivery/take.html:87 templates/delivery/take.html:101
+#: templates/delivery/take.html:76 templates/delivery/take.html:90
 msgid "These questions have no answer yet:"
 msgstr "На ці запитання ще немає відповіді:"
 
-#: templates/delivery/take.html:89 templates/delivery/take.html:103
+#: templates/delivery/take.html:78 templates/delivery/take.html:92
 msgid "Keep answering, or submit now. Questions left empty score no points."
 msgstr ""
 "Можна продовжити відповідати або надіслати зараз. За порожні запитання балів не нараховують."
 
-#: templates/delivery/take.html:90 templates/delivery/take.html:104
+#: templates/delivery/take.html:79 templates/delivery/take.html:93
 msgid "Submit anyway"
 msgstr "Усе одно надіслати"
 
-#: templates/delivery/take.html:106
+#: templates/delivery/take.html:95
 msgid "Submit"
 msgstr "Надіслати"
 
-#: templates/delivery/take.html:111
+#: templates/delivery/take.html:100
 msgid "Saved"
 msgstr "Збережено"
 
-#: templates/delivery/take.html:111
+#: templates/delivery/take.html:100
 msgid "No connection. Your answers will be sent when it is back."
 msgstr "Немає з'єднання. Відповіді буде надіслано, щойно воно з'явиться."
 
-#: templates/delivery/take.html:113 templates/delivery/take.html:115
+#: templates/delivery/take.html:102 templates/delivery/take.html:104
 msgid "1 minute left"
 msgstr "Залишилась 1 хвилина"
 
-#: templates/delivery/take.html:113 templates/delivery/take.html:115
+#: templates/delivery/take.html:102 templates/delivery/take.html:104
 msgid "Time left"
 msgstr "Залишилось часу"
 
@@ -4298,7 +4311,7 @@ msgstr[0] "%(n)s завершена спроба"
 msgstr[1] "%(n)s завершені спроби"
 msgstr[2] "%(n)s завершених спроб"
 
-#: apps/delivery/taker_views.py:555 apps/reports/data.py:140 apps/reports/pdf.py:238
+#: apps/delivery/taker_views.py:484 apps/reports/data.py:140 apps/reports/pdf.py:238
 #: templates/reports/session.html:115 templates/reports/session.html:123
 msgid "Correct"
 msgstr "Правильно"
@@ -4310,6 +4323,9 @@ msgstr "Найчастіший неправильний варіант"
 #: templates/reports/session.html:124
 msgid "Top wrong answer"
 msgstr "Часта помилка"
+
+#~ msgid "Time limit: %(time_limit)s min. The clock starts when you begin answering."
+#~ msgstr "Ліміт часу: %(time_limit)s хв. Відлік починається, коли ви розпочнете відповідати."
 
 #~ msgctxt "action"
 #~ msgid "Open"

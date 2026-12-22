@@ -3,6 +3,7 @@ autosave, submit, grading, the teacher's live table) works on the taker's own va
 
 import json
 import re
+import uuid
 from collections import Counter
 from decimal import Decimal
 
@@ -73,37 +74,26 @@ def sitting2(make_variant_sitting):
     return make_variant_sitting(2)
 
 
-def page(sitting, client=None):
+def begin(sitting, name="Ann", client=None):
+    """Open the link and press Start. Returns (client, attempt, test page, variant name shown)."""
     client = client or Client()
-    html = client.get(f"/s/{sitting.code}/").content.decode()
-    token = re.search(r'name="attempt_token" value="([^"]+)"', html).group(1)
+    token = str(client.get(f"/s/{sitting.code}/").context["token"])
+    response = client.post(f"/s/{sitting.code}/", {"attempt_token": token, "tf_name": name})
+    html = client.get(response["Location"]).content.decode()
     shown = re.search(r'class="variant-tag">([^<]+)<', html).group(1)
-    return client, html, token, shown
-
-
-def save(client, sitting, token, answers, name="Ann"):
-    return client.post(
-        f"/s/{sitting.code}/save/",
-        json.dumps(
-            {"answers": answers, "unstarted": True, "attempt_token": token, "tf_name": name}
-        ),
-        content_type="application/json",
-    )
+    return client, sitting.attempts.get(token=token), html, shown
 
 
 # --- who gets which ----------------------------------------------------------------------------
 
 
-def test_the_page_shows_one_variant_and_the_attempt_gets_exactly_that_one(sitting2):
-    client, html, token, shown = page(sitting2)
+def test_the_test_page_shows_exactly_the_variant_of_the_attempt(sitting2):
+    client, attempt, html, shown = begin(sitting2)
     number = shown[-1]
     other = "2" if number == "1" else "1"
     assert f"V{number} first" in html and f"V{number} second" in html
     assert f"V{other} first" not in html
     assert shown == f"Variant {number}"
-
-    assert save(client, sitting2, token, {}).status_code == 200
-    attempt = sitting2.attempts.get()
     assert attempt.variant == f"v{number}" and attempt.variant_label == shown
     test = sitting2.revision.test
     own_ids = [q["id"] for q in variants.view(test, attempt.variant)["questions"]]
@@ -115,9 +105,9 @@ def test_the_page_shows_one_variant_and_the_attempt_gets_exactly_that_one(sittin
 
 
 @pytest.mark.parametrize("count", [2, 3])
-def test_pages_are_handed_out_in_turn_so_the_class_is_split_evenly(make_variant_sitting, count):
+def test_variants_are_handed_out_in_turn_so_the_class_is_split_evenly(make_variant_sitting, count):
     sitting = make_variant_sitting(count)
-    shown = [page(sitting)[3] for _n in range(count * 6)]
+    shown = [begin(sitting, f"S{n}")[3] for n in range(count * 6)]
     assert Counter(shown) == {f"Variant {n}": 6 for n in range(1, count + 1)}
     # in turn: any `count` students in a row have `count` different variants
     for index in range(len(shown) - count + 1):
@@ -126,9 +116,10 @@ def test_pages_are_handed_out_in_turn_so_the_class_is_split_evenly(make_variant_
 
 def test_two_sessions_take_turns_independently(make_variant_sitting):
     first, second = make_variant_sitting(2), make_variant_sitting(2)
-    for sitting in (first, second, first, second):
-        page(sitting)
-    assert Counter(page(first)[3] for _n in range(4)) == {"Variant 1": 2, "Variant 2": 2}
+    for name, sitting in enumerate((first, second, first, second)):
+        begin(sitting, f"A{name}")
+    shown = Counter(begin(first, f"B{n}")[3] for n in range(4))
+    assert shown == {"Variant 1": 2, "Variant 2": 2}
 
 
 def test_without_a_cache_the_variant_is_still_assigned(sitting2, monkeypatch):
@@ -136,7 +127,7 @@ def test_without_a_cache_the_variant_is_still_assigned(sitting2, monkeypatch):
         raise RuntimeError("cache is down")
 
     monkeypatch.setattr(services.cache, "add", broken)
-    assert page(sitting2)[3] in ("Variant 1", "Variant 2")
+    assert begin(sitting2)[3] in ("Variant 1", "Variant 2")
 
 
 def test_the_start_form_of_an_access_code_session_assigns_variants_in_turn(make_variant_sitting):
@@ -149,23 +140,18 @@ def test_the_start_form_of_an_access_code_session_assigns_variants_in_turn(make_
         assert set(attempt.question_order) == own
 
 
-def test_a_token_of_the_page_keeps_its_variant_through_a_failed_start(sitting2):
-    client, _html, token, shown = page(sitting2)
-    # submit without a name: the page comes back with the same token and the same variant
-    response = client.post(
-        f"/s/{sitting2.code}/submit/",
-        {"unstarted": "1", "attempt_token": token, "form_sent": "1", "tf_name": ""},
-    )
-    html = response.content.decode()
-    assert f'value="{token}"' in html and f'class="variant-tag">{shown}<' in html
+def test_a_failed_start_keeps_the_token_and_so_the_variant(sitting2):
+    client = Client()
+    token = str(client.get(f"/s/{sitting2.code}/").context["token"])
+    response = client.post(f"/s/{sitting2.code}/", {"attempt_token": token, "tf_name": ""})
+    assert f'value="{token}"' in response.content.decode()
     assert sitting2.attempts.count() == 0
 
 
 def test_a_plain_test_has_no_variant_anywhere(sitting):
     client = Client()
-    html = client.get(f"/s/{sitting.code}/").content.decode()
-    assert "variant-tag" not in html
-    start(Client(), sitting, "Ann")
+    start(client, sitting, "Ann")
+    assert "variant-tag" not in client.get(f"/s/{sitting.code}/take/").content.decode()
     attempt = sitting.attempts.get()
     assert attempt.variant == "" and attempt.variant_label == ""
     assert attempt.test is sitting.revision.test
@@ -175,13 +161,12 @@ def test_a_plain_test_has_no_variant_anywhere(sitting):
 
 
 def start_in(sitting, variant_id, name):
-    """Open pages until one shows the wanted variant, then start an attempt on it."""
-    for _try in range(10):
-        client, _html, token, _shown = page(sitting)
-        if variants.for_token(sitting.revision.test, token) == variant_id:
-            assert save(client, sitting, token, {}, name=name).json()["started"] is True
-            return client, sitting.attempts.get(token=token)
-    raise AssertionError("variant never came up")
+    """Start with a token that gives the wanted variant."""
+    test = sitting.revision.test
+    token = next(t for t in iter(uuid.uuid4, None) if variants.for_token(test, t) == variant_id)
+    client = Client()
+    start(client, sitting, name, attempt_token=str(token))
+    return client, sitting.attempts.get(token=token)
 
 
 def right_answers(attempt):
@@ -198,7 +183,7 @@ def test_each_variant_is_graded_against_its_own_questions_and_total(sitting2):
     client1, first = start_in(sitting2, "v1", "Ann")
     client2, second = start_in(sitting2, "v2", "Bob")
     for client, attempt in ((client1, first), (client2, second)):
-        data = {"attempt_token": str(attempt.token), "form_sent": "1"}
+        data = {"form_sent": "1"}
         for qid, value in right_answers(attempt).items():
             data[f"q_{qid}"] = value
         response = client.post(f"/s/{sitting2.code}/submit/", data)
@@ -228,7 +213,6 @@ def test_answers_for_another_variants_questions_are_not_stored(sitting2):
     client.post(
         f"/s/{sitting2.code}/submit/",
         {
-            "attempt_token": str(attempt.token),
             "form_sent": "1",
             "confirm_unanswered": "1",
             f"q_{foreign[0]}": "a",
@@ -244,9 +228,7 @@ def test_answers_for_another_variants_questions_are_not_stored(sitting2):
 
 def test_unanswered_questions_are_counted_within_the_own_variant(sitting2):
     client, attempt = start_in(sitting2, "v2", "Bob")
-    response = client.post(
-        f"/s/{sitting2.code}/submit/", {"attempt_token": str(attempt.token), "form_sent": "1"}
-    )
+    response = client.post(f"/s/{sitting2.code}/submit/", {"form_sent": "1"})
     html = response.content.decode()
     assert "You have answered 0 of 2 questions." in html
 
