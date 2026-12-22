@@ -488,3 +488,43 @@
     background: ButtonText;
   }
 }
+
+/* Wide screens: joining and the controls on the left, the takers next to them */
+.share-cols > * + * {
+  margin-top: var(--space-4);
+}
+@media (min-width: 75rem) {
+  .share:not(.share-present) .share-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .share:not(.share-present) .share-cols > * + * {
+    margin-top: 0;
+  }
+  .takers .cell-title .muted {
+    white-space: nowrap;
+  }
+  .share:not(.share-present) .qr {
+    width: min(25rem, 56vmin);
+  }
+  /* On a projector or a big monitor the code and the link are read from the back row */
+  .share-present .qr {
+    width: min(48rem, 66vmin);
+  }
+  .share-present .join-code .big-code {
+    font-size: min(8rem, calc(100cqi / 4.4));
+  }
+  .share-present .big-url {
+    font-size: min(3.25rem, calc(100cqi / (var(--chars) * 0.62)));
+  }
+  .pick-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .container-pick {
+    max-width: none;
+  }
+}

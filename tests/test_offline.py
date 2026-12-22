@@ -112,6 +112,15 @@ def test_base_css_stays_small():
     assert len(data) < 15 * 1024
 
 
+def test_every_page_loads_the_wide_screen_rules_which_never_touch_phones(client):
+    html = client.get("/").content.decode()
+    assert html.index("css/base.css") < html.index("css/wide.css")
+    css = (STATIC_DIR / "css" / "wide.css").read_text(encoding="utf-8")
+    assert len(css.encode()) < 3 * 1024
+    assert css.count("@media") == css.count("@media (min-width: 75rem)") + 1  # and one for 115rem
+    assert "@media (min-width: 115rem)" in css
+
+
 @pytest.mark.parametrize(
     "snippet",
     [

@@ -3,7 +3,7 @@
 {% block title %}{% trans "Test settings" %} - Knowledge Tester{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/assessments.css' %}">{% endblock %}
 {% block content %}
-<div class="container-narrow stack">
+<div class="container-narrow container-form stack">
   <div class="page-head">
     <h1>{% trans "Test settings" %}</h1>
     <a class="link-tap" href="{% url 'assessments:detail' assessment.pk %}">{% trans "Back to the test" %}</a>
@@ -16,6 +16,8 @@
     </div>
     {% endif %}
 
+    <div class="split">
+    <div>
     <div class="field">
       <label for="id_title">{% trans "Title" %}</label>
       <input type="text" id="id_title" name="title" value="{{ form.title }}" maxlength="200" required>
@@ -57,6 +59,8 @@
       </div>
     </fieldset>
 
+    </div>
+    <div>
     <fieldset class="stack-sm">
       <legend>{% trans "Grading" %}</legend>
       <label class="choice"><input type="checkbox" name="grading_enabled"{% if form.grading_enabled %} checked{% endif %}> {% trans "Give a grade" %}</label>
@@ -86,6 +90,9 @@
       {% endfor %}
       <button class="btn" type="submit" name="action" value="add_field" formnovalidate>{% trans "Add a field" %}</button>
     </fieldset>
+
+    </div>
+    </div>
 
     <div class="sticky-bar">
       <a class="link-tap" href="{% url 'assessments:detail' assessment.pk %}">{% trans "Cancel" %}</a>

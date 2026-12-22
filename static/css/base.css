@@ -15,6 +15,7 @@
   --ok-bg: #e6f3ea;
   --warn-bg: #fbf0d9;
   --bad-bg: #fbe9e7;
+  --page: 60rem;
   --radius: 4px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -163,7 +164,7 @@ a:hover {
 
 .container {
   width: 100%;
-  max-width: 60rem;
+  max-width: var(--page);
   margin: 0 auto;
   padding: var(--space-4);
 }
@@ -229,7 +230,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   column-gap: var(--space-4);
-  max-width: 60rem;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 var(--space-4);
 }
@@ -737,7 +738,7 @@ legend {
   gap: var(--space-4);
 }
 .site-footer {
-  max-width: 60rem;
+  max-width: var(--page);
   margin: var(--space-6) auto 0;
   padding: var(--space-4);
   border-top: 1px solid var(--border);

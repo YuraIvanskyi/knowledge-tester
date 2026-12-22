@@ -4,7 +4,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'css/delivery.css' %}">{% endblock %}
 {% block nav %}{% endblock %}{% block topbar_class %}{% endblock %}
 {% block content %}
-<div class="taker" lang="{{ test.language|default:'en' }}">
+<div class="taker taker-test" lang="{{ test.language|default:'en' }}">
   {% if preview %}
   <p class="alert alert-warn" role="note"><strong>{% trans "Preview." %}</strong> {% trans "This is how students see the test. Nothing is saved or graded." %} <a href="{{ preview.back_url }}">{% trans "Back to the test" %}</a></p>
   {% if preview.variants %}

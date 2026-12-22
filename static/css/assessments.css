@@ -243,3 +243,10 @@
 .paper-form input[type="number"] {
   max-width: 8rem;
 }
+
+/* Wide screens: the test settings and the question editor in two columns */
+@media (min-width: 75rem) {
+  .container-form {
+    max-width: 72rem;
+  }
+}

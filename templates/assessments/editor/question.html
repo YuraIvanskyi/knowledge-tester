@@ -3,7 +3,7 @@
 {% block title %}{% if is_new %}{% trans "New question" %}{% else %}{% trans "Edit question" %}{% endif %} - Knowledge Tester{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/assessments.css' %}">{% endblock %}
 {% block content %}
-<div class="container-narrow stack">
+<div class="container-narrow container-form stack">
   <div class="page-head">
     <div>
       <h1>{% if is_new %}{% trans "New question" %}{% else %}{% trans "Edit question" %}{% endif %} {{ number }}</h1>
@@ -19,6 +19,8 @@
     </div>
     {% endif %}
 
+    <div class="split">
+    <div class="stack">
     <div class="field">
       <label for="id_text">{% trans "Question text" %}</label>
       <textarea id="id_text" name="text" required>{{ form.text }}</textarea>
@@ -79,6 +81,8 @@
     </div>
     {% endif %}
 
+    </div>
+    <div class="stack">
     <div class="field">
       <label for="id_points">{% trans "Points" %}</label>
       <input type="text" id="id_points" name="points" value="{{ form.points }}" inputmode="decimal" required>
@@ -111,6 +115,9 @@
       <input type="text" id="id_hint" name="hint" value="{{ form.hint }}">
     </div>
     <label class="choice"><input type="checkbox" name="required"{% if form.required %} checked{% endif %}> {% trans "The student must answer this question" %}</label>
+
+    </div>
+    </div>
 
     <div class="sticky-bar">
       <a class="link-tap" href="{% url 'assessments:detail' assessment.pk %}">{% trans "Cancel" %}</a>

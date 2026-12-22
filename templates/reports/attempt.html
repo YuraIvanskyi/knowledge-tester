@@ -78,6 +78,7 @@
         </p>
       </div>
       <div class="q-body">
+        <div class="q-part">
         <p class="q-label">{% trans "Answer" %}</p>
         {% if row.selected %}
           <ul class="plain">{% for text in row.selected %}<li>{{ text }}</li>{% endfor %}</ul>
@@ -86,13 +87,18 @@
         {% else %}
           <p class="muted">{% trans "No answer" %}</p>
         {% endif %}
+        </div>
 
         {% if row.correct %}
+          <div class="q-part">
           <p class="q-label">{% if row.question.type == "short_answer" %}{% trans "Accepted answers" %}{% else %}{% trans "Correct answer" %}{% endif %}</p>
           <ul class="plain">{% for text in row.correct %}<li>{{ text }}</li>{% endfor %}</ul>
+          </div>
         {% elif row.question.rubric %}
+          <div class="q-part">
           <p class="q-label">{% trans "Rubric" %}</p>
           <p>{{ row.question.rubric }}</p>
+          </div>
         {% endif %}
 
         {% if row.answer.feedback %}

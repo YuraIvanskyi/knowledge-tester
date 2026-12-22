@@ -448,3 +448,47 @@
 .bonus p {
   margin: 0;
 }
+
+/* Wide screens: the PDF button and the filter share a line, the attempts sit next to the
+   question statistics, and on a sheet the answer is next to the correct one. */
+.results-tools > * + *,
+.results-cols > * + * {
+  margin-top: var(--space-4);
+}
+@media (min-width: 75rem) {
+  .results-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .results-tools > * + * {
+    margin-top: 0;
+  }
+  .results-tools .filter-form {
+    order: -1;
+  }
+  .q-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+  .q-body > :not(.q-part) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 85rem) {
+  .results-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .results-cols > * + * {
+    margin-top: 0;
+  }
+  .results-cols > :only-child {
+    grid-column: 1 / -1;
+  }
+}

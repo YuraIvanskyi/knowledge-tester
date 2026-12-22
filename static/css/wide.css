@@ -1,0 +1,38 @@
+/* Wide screens. Laptops use nearly the whole window, big monitors a bit more. Pages opt in to
+   two columns with .split; without it a page is just wider. Text keeps a readable measure. */
+.split > * + * {
+  margin-top: var(--space-4);
+}
+@media (min-width: 75rem) {
+  :root {
+    --page: 88rem;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+    align-items: start;
+  }
+  .split > * + * {
+    margin-top: 0;
+  }
+  .container > .stack > p,
+  .container > .stack > .alert {
+    max-width: 60rem;
+  }
+}
+@media (min-width: 115rem) {
+  :root {
+    --page: 104rem;
+  }
+}
+/* With a mouse, table rows need no finger-sized padding: more rows on the screen */
+@media (min-width: 75rem) and (pointer: fine) {
+  .table td {
+    padding-block: var(--space-1);
+  }
+  .table .link-tap,
+  .table .btn {
+    min-height: 2.25rem;
+  }
+}
