@@ -250,3 +250,48 @@
     max-width: 72rem;
   }
 }
+
+/* Tests list: one table per project, all with the same column widths, so the columns line up
+   from project to project. The title takes what is left. */
+@media (min-width: 640px) {
+  .tests-table {
+    table-layout: fixed;
+  }
+  .tests-table .cell-title {
+    overflow-wrap: anywhere;
+  }
+  .tests-table th:nth-child(2) {
+    width: 8.5rem;
+  }
+  .tests-table th:nth-child(3) {
+    width: 6.5rem;
+  }
+  .tests-table th:nth-child(4) {
+    width: 7rem;
+  }
+  .tests-table th:nth-child(5) {
+    width: 7.5rem; /* two icons in a row */
+  }
+  .tests-table .icon-actions {
+    flex-wrap: wrap;
+  }
+  /* wrapped icons sit at the right edge too: their tooltips open to the left */
+  .tests-table .icon-link::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+@media (min-width: 48rem) {
+  .tests-table th:nth-child(5) {
+    width: 10.5rem; /* three */
+  }
+}
+@media (min-width: 60rem) {
+  .tests-table th:nth-child(2) {
+    width: 13rem;
+  }
+  .tests-table th:nth-child(5) {
+    width: 16.5rem; /* all five */
+  }
+}

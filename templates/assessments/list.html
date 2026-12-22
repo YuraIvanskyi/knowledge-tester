@@ -16,7 +16,7 @@
   <section class="stack-sm">
     <h2>{{ project.title }}{% if project.owner_id != request.user.pk %} <span class="muted">({{ project.owner }})</span>{% endif %}</h2>
     {% if tests %}
-    <table class="table table-compact">
+    <table class="table table-compact tests-table">
       <thead>
         <tr>
           <th>{% trans "Test" %}</th>
