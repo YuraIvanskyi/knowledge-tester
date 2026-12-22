@@ -84,7 +84,7 @@
       "time_limit_minutes": 30,
       "shuffle_questions": true,
       "shuffle_options": true,
-      "show_result": "score",
+      "show_result": "none",
       "max_attempts": 1
     },
     "taker_fields": [

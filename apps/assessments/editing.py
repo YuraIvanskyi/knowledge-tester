@@ -23,6 +23,7 @@ QUESTION_TYPES = ("single_choice", "multiple_choice", "choose_n", "short_answer"
 MIN_OPTION_ROWS = 4
 GRADE_SCALES = ("percent", "points", "pass_fail", "ua_12", "five_point")
 SHOW_RESULTS = ("none", "score", "full")
+DEFAULT_SHOW_RESULT = "none"  # the student only sees that the test was submitted
 SCORING_MODES = ("partial", "all_or_nothing", "per_option")
 ANSWER_MODES = ("text", "numeric")
 NEW_TEST_TIME_LIMIT = 30  # minutes: a test created in the browser starts with this limit
@@ -37,7 +38,8 @@ def blank_document(title: str, language: str) -> dict:
     """A new test with no questions yet (it cannot be published until one is added).
 
     It starts with the usual lesson time limit (NEW_TEST_TIME_LIMIT); the teacher can change or
-    clear it in the test settings. Imported tests keep whatever their JSON says."""
+    clear it in the test settings. The student sees no marks at the end (DEFAULT_SHOW_RESULT)
+    until the teacher changes that. Imported tests keep whatever their JSON says."""
     return {
         "format": FORMAT_NAME,
         "version": FORMAT_VERSION,
@@ -45,7 +47,10 @@ def blank_document(title: str, language: str) -> dict:
             "title": title,
             "description": "",
             "language": language,
-            "settings": {"time_limit_minutes": NEW_TEST_TIME_LIMIT},
+            "settings": {
+                "time_limit_minutes": NEW_TEST_TIME_LIMIT,
+                "show_result": DEFAULT_SHOW_RESULT,
+            },
             "questions": [],
         },
     }
@@ -414,7 +419,7 @@ DEFAULT_SETTINGS = {
     "shuffle_questions": False,
     "shuffle_options": False,
     "one_question_per_page": False,
-    "show_result": "score",
+    "show_result": DEFAULT_SHOW_RESULT,
     "max_attempts": 1,
 }
 DEFAULT_TAKER_FIELDS = [{"key": "name", "label": "Full name", "required": True}]
@@ -460,7 +465,7 @@ def settings_form_from_post(post) -> dict:
         "shuffle_questions": "shuffle_questions" in post,
         "shuffle_options": "shuffle_options" in post,
         "one_question_per_page": "one_question_per_page" in post,
-        "show_result": post.get("show_result", "score"),
+        "show_result": post.get("show_result", DEFAULT_SHOW_RESULT),
         "max_attempts": post.get("max_attempts", "").strip(),
         "grading_enabled": "grading_enabled" in post,
         "scale": post.get("scale", "percent"),
@@ -537,7 +542,9 @@ def apply_settings(test: dict, form: dict) -> tuple[dict | None, list[str]]:
             "shuffle_questions": bool(form["shuffle_questions"]),
             "shuffle_options": bool(form["shuffle_options"]),
             "one_question_per_page": bool(form["one_question_per_page"]),
-            "show_result": form["show_result"] if form["show_result"] in SHOW_RESULTS else "score",
+            "show_result": form["show_result"]
+            if form["show_result"] in SHOW_RESULTS
+            else DEFAULT_SHOW_RESULT,
             "max_attempts": int(attempts),
         },
         "taker_fields": taker_fields,

@@ -34,7 +34,7 @@ Principles: one file, one test. Correctness is marked inline (`"correct": true`)
 | `test.language` | `en`, `uk`, ... (max 8 chars) | `"en"` |
 | `settings.time_limit_minutes` | whole number >= 1, or `null` | `null` |
 | `settings.shuffle_questions`, `shuffle_options`, `one_question_per_page` | true/false | `false` |
-| `settings.show_result` | `none`, `score`, `full` (score plus correct answers) | `score` |
+| `settings.show_result` | `none` (only that it was submitted), `score`, `full` (score plus correct answers) | `none` |
 | `settings.max_attempts` | whole number >= 1 | `1` |
 | `taker_fields` | `[{key, label, required}]` | one required `name` field |
 | `grading.enabled` | true/false | `true` |

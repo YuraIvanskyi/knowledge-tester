@@ -209,6 +209,8 @@ def test_pdf_sheet_names_the_extra_points(login, sitting):  # noqa: F811
 
 
 def test_student_sees_the_extra_points(client, sitting):  # noqa: F811
+    sitting.revision.document["test"].setdefault("settings", {})["show_result"] = "score"
+    sitting.revision.save()
     attempt = give(make_attempt(sitting, "Ivan", {"q1": ["a"]}), "2", "extra task")
     client.cookies[f"kt_attempt_{sitting.code}"] = str(attempt.token)
     page = client.get(f"/s/{sitting.code}/done/").content.decode()

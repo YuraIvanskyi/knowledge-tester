@@ -397,6 +397,8 @@ def test_settings_form_defaults_for_a_new_test(client_t, blank):
     response = client_t.get(reverse("assessments:settings", args=[blank.pk]))
     form = response.context["form"]
     assert form["max_attempts"] == "1" and form["scale"] == "percent"
+    assert form["show_result"] == "none"  # no marks for the student unless the teacher says so
+    assert blank.document["test"]["settings"]["show_result"] == "none"
     assert form["taker_fields"][0]["label"] == "Full name"
 
 

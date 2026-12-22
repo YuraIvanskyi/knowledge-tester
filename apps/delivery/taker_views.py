@@ -597,7 +597,7 @@ def done(request, code: str):
     if not attempt.is_finished and not services.enforce_deadline(attempt):
         return redirect("taker:take", code=sitting.code)
     test = attempt.test
-    show = (test.get("settings") or {}).get("show_result", "score")
+    show = (test.get("settings") or {}).get("show_result", "none")
     voided = attempt.status == Attempt.Status.VOIDED
     context = {
         "sitting": sitting,

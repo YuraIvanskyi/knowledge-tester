@@ -128,7 +128,7 @@ Rules for contributors:
 - **Help page (`/teach/help/`, in the menu):** the prompt that turns a PDF textbook into an importable test, with a Copy button, plus the follow-up requests. The text is cut out of `docs/llm/test-from-textbook.uk.prompt.md` at run time (`apps/core/prompts.py`), so there is one source.
 - **Review:** one Save for the whole sheet, or "Save and go to the next unreviewed attempt". The arrows at the top of a sheet (and the keyboard's left and right arrow keys) step through the results in the order of the results table, keeping its filter and sort; unsaved points ask before leaving.
 - **Extra points:** at the bottom of the sheet of a finished, graded attempt the teacher can add points for the whole work (or take some off with a negative number, steps of 0.5) with a required note on what they are for; saved with the same Save as the review. `Attempt.bonus_points` / `bonus_note` are added by `grade_attempt`, the total stays within 0 and the maximum, so the percentage, the grade, the gradebook and the profile follow. Shown on the sheet, in the results table, the CSV ("Extra points", "What for"), the PDF sheet and, when the test shows the score, on the student's result page.
-- **New tests** start with a 30-minute time limit (`editing.NEW_TEST_TIME_LIMIT`); imported tests keep what their file says.
+- **New tests** start with a 30-minute time limit (`editing.NEW_TEST_TIME_LIMIT`); imported tests keep what their file says. The student sees no marks at the end, only that the test was submitted (`show_result: none`, also the default of an imported file that does not say); "What the student sees at the end" in the test settings changes it.
 
 ## Load test
 

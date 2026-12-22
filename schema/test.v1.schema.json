@@ -344,7 +344,7 @@
           "type": "boolean"
         },
         "show_result": {
-          "default": "score",
+          "default": "none",
           "enum": [
             "none",
             "score",

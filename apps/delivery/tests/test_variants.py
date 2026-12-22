@@ -46,7 +46,11 @@ def variant_document(count=2, **settings):
     raw = {
         "format": "knowledge-tester/test",
         "version": 1,
-        "test": {"title": "Parallel", "settings": settings, "variants": body},
+        "test": {
+            "title": "Parallel",
+            "settings": {"show_result": "score", **settings},
+            "variants": body,
+        },
     }
     result = import_document(raw)
     assert result.ok, result.report.as_text()

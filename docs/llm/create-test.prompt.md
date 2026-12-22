@@ -19,7 +19,7 @@ Shape of the file (this is the whole format):
     "settings": {
       "time_limit_minutes": 30,
       "shuffle_options": true,
-      "show_result": "score",
+      "show_result": "none",
       "max_attempts": 1
     },
     "grading": { "scale": "percent" },
@@ -28,7 +28,7 @@ Shape of the file (this is the whole format):
 }
 ```
 
-`settings` and `grading` are optional. `language` is a code such as `en` or `uk`. `show_result` is `none`, `score` or `full` (score plus correct answers). `scale` is `percent`, `points`, `pass_fail`, `ua_12` or `five_point`.
+`settings` and `grading` are optional. `language` is a code such as `en` or `uk`. `show_result` is what the student sees at the end: `none` (only that the test was submitted), `score` or `full` (score plus correct answers). `scale` is `percent`, `points`, `pass_fail`, `ua_12` or `five_point`.
 
 Every question has `type`, `text` and optionally `points` (default 1, steps of 0.5), `required` (true/false) and `hint`. Do not write ids; the app creates them. Use exactly these five question types:
 

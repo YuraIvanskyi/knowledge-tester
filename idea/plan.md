@@ -502,7 +502,7 @@ Teachers can save their own scales and reuse them across tests. That's a Should 
 | `settings.time_limit_minutes` | integer ≥ 1, or `null` | `null` (no limit) |
 | `settings.shuffle_questions` / `shuffle_options` | bool | `false` |
 | `settings.one_question_per_page` | bool | `false` |
-| `settings.show_result` | `none` · `score` · `full` (score plus correct answers) | `score` |
+| `settings.show_result` | `none` · `score` · `full` (score plus correct answers) | `none` (changed 2026-12-22) |
 | `settings.max_attempts` | integer ≥ 1 | `1` |
 | `taker_fields` | `[{key, label, required}]` | `[{"key":"name","label":"Full name","required":true}]` |
 | `grading.enabled` | bool | `true` |

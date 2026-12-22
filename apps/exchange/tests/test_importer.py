@@ -66,7 +66,7 @@ def test_minimal_gets_ids_and_defaults():
     assert q["id"] == "q1"
     assert [o["id"] for o in q["options"]] == ["a", "b"]
     assert q["points"] == 1 and q["required"] is False and q["penalty"] == 0
-    assert test["settings"]["show_result"] == "score"
+    assert test["settings"]["show_result"] == "none"
     assert test["settings"]["max_attempts"] == 1
     assert test["settings"]["time_limit_minutes"] is None
     assert test["taker_fields"] == [{"key": "name", "label": "Full name", "required": True}]

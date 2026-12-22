@@ -105,7 +105,7 @@ class Settings(_Base):
     shuffle_questions: bool = False
     shuffle_options: bool = False
     one_question_per_page: bool = False
-    show_result: ShowResult = "score"
+    show_result: ShowResult = "none"
     max_attempts: int = Field(1, ge=1)
 
 
