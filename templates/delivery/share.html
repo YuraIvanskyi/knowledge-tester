@@ -22,8 +22,6 @@
     {% endif %}
   {% endif %}
 
-  <div class="share-cols">
-  <div class="stack">
   {% if is_open %}
     <section class="presentation" aria-label="{% trans 'Join this session' %}">
       <div class="qr" role="img" aria-label="{% trans 'QR code with the session link' %}">{{ qr_svg }}</div>
@@ -58,7 +56,6 @@
 
   {% if present %}
     <p><a class="btn" href="{% url 'delivery:share' sitting.pk %}">&larr; {% trans "Back to the session page" %}</a></p>
-  </div>
   {% else %}
 
   {% if is_open and extend_choices %}
@@ -87,7 +84,6 @@
     <a class="btn btn-link" href="{% url 'delivery:list' %}{% if not is_open %}?closed=1{% endif %}">{% trans "All sessions" %}</a>
     <a class="btn btn-danger row-end" href="{% url 'delivery:delete' sitting.pk %}">{% trans "Delete" %}</a>
   </div>
-  </div>
 
   <section aria-label="{% trans 'Takers' %}">
     <h2>{% trans "Takers" %}</h2>
@@ -115,7 +111,6 @@
     <p id="away-note" class="muted away-note"{% if not any_away %} hidden{% endif %}>{% trans "“Left the page” is reported by the student's browser: switching to another app or tab, locking the phone or opening a notification all count." %}</p>
   </section>
   {% endif %}
-  </div>
   <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"
        data-caption="{% trans 'Work handed in' %}" data-caption-auto="{% trans 'Handed in automatically' %}"></div>
 </div>

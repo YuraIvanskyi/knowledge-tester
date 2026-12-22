@@ -511,26 +511,8 @@
   }
 }
 
-/* Wide screens: joining and the controls on the left, the takers next to them */
-.share-cols > * + * {
-  margin-top: var(--space-4);
-}
+/* Wide screens */
 @media (min-width: 75rem) {
-  .share:not(.share-present) .share-cols {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-5);
-    align-items: start;
-  }
-  .share:not(.share-present) .share-cols > * + * {
-    margin-top: 0;
-  }
-  .takers .cell-title .muted {
-    white-space: nowrap;
-  }
-  .share:not(.share-present) .qr {
-    width: min(25rem, 56vmin);
-  }
   /* On a projector or a big monitor the code and the link are read from the back row */
   .share-present .qr {
     width: min(48rem, 66vmin);
