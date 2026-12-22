@@ -4,6 +4,7 @@ No database: the profile is assembled from in-memory rows (`profile_from_rows`).
 
 import io
 import time
+import zlib
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
@@ -34,7 +35,7 @@ def row(
         ),
         when=BASE + timedelta(days=i),
         test_title=test,
-        project_id=hash(project) % 1000,
+        project_id=zlib.crc32(project.encode()),  # hash() differs per run and can collide
         project_title=project,
         session_id=1,
         session_title="Контрольна",
