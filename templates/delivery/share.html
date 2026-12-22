@@ -33,6 +33,12 @@
         {% if sitting.access_code %}<p>{% trans "Access code" %}: <span class="mono">{{ sitting.access_code }}</span></p>{% endif %}
       </div>
       <div class="join-url">
+        {% if network %}
+        <p class="muted">{% trans "First connect to the Wi-Fi network" %}</p>
+        <p class="join-network"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M1.5 9a15 15 0 0 1 21 0"/><path d="M12 19.5h.01"/></svg> <strong>{{ network }}</strong></p>
+        {% elif not present and user.is_admin_role %}
+        <p class="muted join-network-hint">{% trans "The Wi-Fi network name is not known." %} <a href="{% url 'manage:settings' %}">{% trans "Type it in the settings" %}</a></p>
+        {% endif %}
         <p class="muted">{% trans "Scan the QR code or open" %}</p>
         <p class="big-url mono len-{{ url_size }}"><a href="{{ url }}">{{ url }}</a></p>
       </div>

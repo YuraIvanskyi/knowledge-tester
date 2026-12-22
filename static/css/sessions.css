@@ -48,6 +48,28 @@
   font-size: clamp(1.75rem, 8vw, 3.5rem);
   letter-spacing: 0.08em;
 }
+/* The network students join before the link can work */
+.join-url .join-network {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.125rem, 7cqi, 1.5rem);
+  line-height: 1.25;
+}
+.join-network strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.join-network .icon {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.join-url .join-network-hint {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+}
 /* The URL stays on one line: its font size follows the width of its box and the length
    class (len-N = at most N characters). 0.62 is a safe upper bound for a monospace advance. */
 .big-url {
@@ -276,7 +298,7 @@
 }
 @media (min-width: 900px) {
   .share-present .join-code .big-code {
-    font-size: min(8rem, calc(100cqi / 4.4));
+    font-size: min(8rem, 15vh, calc(100cqi / 4.4));
   }
   .share-present .qr {
     width: min(36rem, 62vmin);
@@ -514,7 +536,17 @@
     width: min(48rem, 66vmin);
   }
   .share-present .join-code .big-code {
-    font-size: min(8rem, calc(100cqi / 4.4));
+    font-size: min(8rem, 15vh, calc(100cqi / 4.4));
+  }
+  .share-present .join-network {
+    font-size: 2.5rem;
+  }
+  /* The counters side by side: everything fits a 1280 x 720 projector without scrolling */
+  .share-present .presentation .counters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .share-present .presentation .counters div {
+    display: block;
   }
   .share-present .big-url {
     font-size: min(3.25rem, calc(100cqi / (var(--chars) * 0.62)));

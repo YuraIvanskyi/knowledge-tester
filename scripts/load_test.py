@@ -132,6 +132,8 @@ def student(index: int, args, start_gate: threading.Barrier) -> None:
     if not token:
         token = re.search(r'value="([^"]+)"[^>]*name="attempt_token"', page)
     token = token.group(1) if token else ""
+    details = {name: "7-A" for name in re.findall(r'name="(tf_[^"]+)"', page)}
+    details["tf_name"] = f"Load Student {index:02d}"
     start_gate.wait()  # everybody presses Start at the same moment, like a class told to begin
     status, page, final = client.request(
         "POST start (+ test page)",
@@ -139,7 +141,7 @@ def student(index: int, args, start_gate: threading.Barrier) -> None:
         data={
             "csrfmiddlewaretoken": client.csrf(),
             "attempt_token": token,
-            "tf_name": f"Load Student {index:02d}",
+            **details,
         },
     )
     if status != 200 or "/take/" not in final:

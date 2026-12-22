@@ -4,6 +4,14 @@ Newest entry first. Keep each entry short: what changed, what was learned, what 
 
 ---
 
+## 2026-12-22: Start page, no marks by default, wide screens, Wi-Fi name
+
+- **No marks by default:** `show_result` is `none` for tests created in the browser, for imported files that do not say, and in the AI prompts. Published revisions store the setting, so existing sessions are unchanged.
+- **Start page:** the session link shows the title, facts, name fields and Start, never the questions. Start creates the attempt, so the clock, the live table and leaving-the-page begin there. Autosave and submit no longer start attempts (the `unstarted` payloads are gone); a second tap on Start joins the running attempt by the page's token, a finished one is never joined. The teacher's preview shows the start-page fields above the questions.
+- **Wide screens:** `static/css/wide.css` (`--page` 88rem from 1200 px, 104rem from 1840 px) and two-column layouts for the dashboard, session, results, attempt sheet, chooser, settings, question editor and the student's test page.
+- **Wi-Fi name** next to the session link and in presentation mode: detected on Windows by adapter GUID, or typed by an admin (`SystemSettings.network_name`, accounts 0004).
+- Checked live (headless Edge) at 390, 1024, 1280, 1440 and 1920 px.
+
 ## 2026-12-17: Closed sessions hidden on the session list
 
 - The session list shows only open sessions by default. A "Show closed sessions (N)" switch in the header (`role="switch"`, a GET form, so no JavaScript) adds `?closed=1`; it appears only when there are closed sessions (or while it is on). With only closed sessions left the empty state says "No open sessions" instead of "No sessions yet".

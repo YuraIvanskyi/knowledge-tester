@@ -34,6 +34,8 @@ class SystemSettings(models.Model):
     registration_code = models.CharField(max_length=64, blank=True)
     # Teachers may correct the name on a result (typos); admins always can.
     teachers_can_rename = models.BooleanField(default=False)
+    # Shown to students next to the session link; empty = the Wi-Fi this computer is on.
+    network_name = models.CharField(max_length=64, blank=True)
 
     class Meta:
         verbose_name_plural = "system settings"

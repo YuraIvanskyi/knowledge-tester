@@ -20,19 +20,19 @@ msgstr "Введіть пароль."
 msgid "The two passwords do not match."
 msgstr "Паролі не збігаються."
 
-#: apps/accounts/forms.py:63 apps/accounts/forms.py:256 apps/accounts/forms.py:308
+#: apps/accounts/forms.py:63 apps/accounts/forms.py:271 apps/accounts/forms.py:323
 msgid "Password again"
 msgstr "Пароль ще раз"
 
-#: apps/accounts/forms.py:70 apps/accounts/forms.py:119 apps/accounts/forms.py:250
+#: apps/accounts/forms.py:70 apps/accounts/forms.py:119 apps/accounts/forms.py:265
 msgid "Name shown in the app"
 msgstr "Ім’я в застосунку"
 
-#: apps/accounts/forms.py:74 apps/accounts/forms.py:246
+#: apps/accounts/forms.py:74 apps/accounts/forms.py:261
 msgid "Used to log in. It cannot be changed later."
 msgstr "Потрібне для входу. Пізніше його не можна змінити."
 
-#: apps/accounts/forms.py:75 apps/accounts/forms.py:252 apps/accounts/forms.py:297
+#: apps/accounts/forms.py:75 apps/accounts/forms.py:267 apps/accounts/forms.py:312
 msgid "For example: Olena Kovalenko."
 msgstr "Наприклад: Олена Коваленко."
 
@@ -41,7 +41,7 @@ msgid "At least 8 characters. Or leave it empty and create the account with a ge
 msgstr ""
 "Щонайменше 8 символів. Або залиште порожнім і створіть обліковий запис зі згенерованим паролем."
 
-#: apps/accounts/forms.py:93 apps/accounts/forms.py:278 apps/accounts/views.py:153
+#: apps/accounts/forms.py:93 apps/accounts/forms.py:293 apps/accounts/views.py:153
 msgid "This username is already taken."
 msgstr "Це ім’я користувача вже зайняте."
 
@@ -73,31 +73,41 @@ msgstr "Новий пароль"
 msgid "New password again"
 msgstr "Новий пароль ще раз"
 
-#: apps/accounts/forms.py:172 apps/accounts/forms.py:263
+#: apps/accounts/forms.py:172 apps/accounts/forms.py:278
 msgid "At least 8 characters."
 msgstr "Щонайменше 8 символів."
 
-#: apps/accounts/forms.py:185
+#: apps/accounts/forms.py:191
 msgid "School name"
 msgstr "Назва школи"
 
-#: apps/accounts/forms.py:186
+#: apps/accounts/forms.py:192
+msgid "Wi-Fi network name"
+msgstr "Назва мережі Wi-Fi"
+
+#: apps/accounts/forms.py:193
 msgid "Let teachers register themselves"
 msgstr "Дозволити вчителям реєструватися самостійно"
 
-#: apps/accounts/forms.py:187 apps/accounts/forms.py:238
+#: apps/accounts/forms.py:194 apps/accounts/forms.py:253
 msgid "Invite code"
 msgstr "Код запрошення"
 
-#: apps/accounts/forms.py:188
+#: apps/accounts/forms.py:195
 msgid "Let teachers correct names on results"
 msgstr "Дозволити вчителям виправляти імена в результатах"
 
-#: apps/accounts/forms.py:191
+#: apps/accounts/forms.py:198
 msgid "Kept for later use, for example in printed sheets."
 msgstr "Зберігається для подальшого використання, наприклад у друкованих аркушах."
 
-#: apps/accounts/forms.py:192
+#: apps/accounts/forms.py:199
+msgid ""
+"Shown to students next to the session link. Leave empty to show the network this computer is "
+"connected to; fill it in when the computer is on a cable or the name is not found."
+msgstr "Учні бачать її поруч із посиланням на сесію. Залиште порожнім, щоб показувати мережу, до якої під'єднано цей комп'ютер; заповніть, якщо комп'ютер під'єднано кабелем або назву не визначено."
+
+#: apps/accounts/forms.py:204
 msgid ""
 "Off by default. When on, anyone who knows the invite code can create a teacher account at the "
 "registration page."
@@ -105,11 +115,11 @@ msgstr ""
 "Типово вимкнено. Коли ввімкнено, будь-хто, хто знає код запрошення, може створити обліковий запис "
 "вчителя на сторінці реєстрації."
 
-#: apps/accounts/forms.py:196
+#: apps/accounts/forms.py:208
 msgid "People must type this code to register. Share it only with colleagues."
 msgstr "Щоб зареєструватися, потрібно ввести цей код. Передавайте його лише колегам."
 
-#: apps/accounts/forms.py:199
+#: apps/accounts/forms.py:211
 msgid ""
 "For typos in the name a student typed. The name as typed stays on the result sheet. Admins can "
 "always do this."
@@ -117,23 +127,23 @@ msgstr ""
 "Для описок в імені, яке ввів учень. Ім’я в тому вигляді, як його ввели, залишається на аркуші "
 "результату. Адміністратори можуть робити це завжди."
 
-#: apps/accounts/forms.py:217
+#: apps/accounts/forms.py:232
 msgid "Set an invite code before turning registration on. You can generate one."
 msgstr "Задайте код запрошення, перш ніж вмикати реєстрацію. Його можна згенерувати."
 
-#: apps/accounts/forms.py:222
+#: apps/accounts/forms.py:237
 msgid "The invite code needs at least %(n)s characters."
 msgstr "Код запрошення має містити щонайменше %(n)s символів."
 
-#: apps/accounts/forms.py:274
+#: apps/accounts/forms.py:289
 msgid "The invite code is not correct."
 msgstr "Код запрошення неправильний."
 
-#: apps/accounts/forms.py:304
+#: apps/accounts/forms.py:319
 msgid "Used to log in. Short and in Latin letters is easiest, for example: olena."
 msgstr "Потрібне для входу. Найзручніше коротке, латинськими літерами, наприклад: olena."
 
-#: apps/accounts/forms.py:312
+#: apps/accounts/forms.py:327
 msgid "At least 8 characters. Write it down: nobody can reset the first password for you."
 msgstr "Щонайменше 8 символів. Запишіть його: перший пароль ніхто не зможе скинути за вас."
 
@@ -532,11 +542,11 @@ msgstr "Неправильно"
 msgid "Partly correct"
 msgstr "Частково правильно"
 
-#: apps/delivery/views.py:136
+#: apps/delivery/views.py:137
 msgid "This class has no active students yet. Add students before you share the link."
 msgstr "У цьому класі ще немає активних учнів. Додайте учнів, перш ніж ділитися посиланням."
 
-#: apps/delivery/views.py:141
+#: apps/delivery/views.py:142
 msgid ""
 "%(n)d student of this class has no PIN yet and cannot be picked in this session. Generate PINs on "
 "the class page."
@@ -553,30 +563,30 @@ msgstr[2] ""
 "%(n)d учнів цього класу ще не мають PIN-коду й не можуть бути вибрані в цій сесії. Створіть PIN-"
 "коди на сторінці класу."
 
-#: apps/delivery/views.py:210
+#: apps/delivery/views.py:216
 msgid "Session reopened. Students can join again with the same link and code."
 msgstr "Сесію відкрито знову. Учні можуть приєднатися за тим самим посиланням і кодом."
 
-#: apps/delivery/views.py:221
+#: apps/delivery/views.py:227
 msgid "Session deleted."
 msgstr "Сесію видалено."
 
-#: apps/delivery/views.py:246
+#: apps/delivery/views.py:252
 msgid "Session closed. %(count)d unfinished attempt was submitted automatically."
 msgid_plural "Session closed. %(count)d unfinished attempts were submitted automatically."
 msgstr[0] "Сесію закрито. %(count)d незавершену спробу надіслано автоматично."
 msgstr[1] "Сесію закрито. %(count)d незавершені спроби надіслано автоматично."
 msgstr[2] "Сесію закрито. %(count)d незавершених спроб надіслано автоматично."
 
-#: apps/delivery/views.py:254
+#: apps/delivery/views.py:260
 msgid "Session closed."
 msgstr "Сесію закрито."
 
-#: apps/delivery/views.py:266
+#: apps/delivery/views.py:272
 msgid "Time can only be added while the session is open."
 msgstr "Додати час можна лише поки сесія відкрита."
 
-#: apps/delivery/views.py:272
+#: apps/delivery/views.py:278
 msgid ""
 "%(minutes)d more minutes for %(count)d student who is still working. The timer on the phone "
 "updates within half a minute."
@@ -593,27 +603,27 @@ msgstr[2] ""
 "Додано %(minutes)d хв для %(count)d учнів, які ще працюють. Таймери на телефонах оновляться "
 "протягом пів хвилини."
 
-#: apps/delivery/views.py:282
+#: apps/delivery/views.py:288
 msgid "Nobody is working against the clock right now."
 msgstr "Зараз ніхто не працює з обмеженням часу."
 
-#: apps/delivery/views.py:291
+#: apps/delivery/views.py:297
 msgid "same name"
 msgstr "те саме ім’я"
 
-#: apps/delivery/views.py:292
+#: apps/delivery/views.py:298
 msgid "same words"
 msgstr "ті самі слова"
 
-#: apps/delivery/views.py:293
+#: apps/delivery/views.py:299
 msgid "similar"
 msgstr "схоже"
 
-#: apps/delivery/views.py:314
+#: apps/delivery/views.py:320
 msgid "No class"
 msgstr "Без класу"
 
-#: apps/delivery/views.py:396
+#: apps/delivery/views.py:402
 msgid ""
 "One of the chosen students is not available (any more). Nothing was saved. Check the list and try "
 "again."
@@ -621,14 +631,14 @@ msgstr ""
 "Одного з вибраних учнів недоступно (вже). Нічого не збережено. Перевірте список і спробуйте ще "
 "раз."
 
-#: apps/delivery/views.py:404
+#: apps/delivery/views.py:410
 msgid "Saved: %(n)d attempt updated."
 msgid_plural "Saved: %(n)d attempts updated."
 msgstr[0] "Збережено: оновлено %(n)d спробу."
 msgstr[1] "Збережено: оновлено %(n)d спроби."
 msgstr[2] "Збережено: оновлено %(n)d спроб."
 
-#: apps/delivery/views.py:412
+#: apps/delivery/views.py:418
 msgid "Nothing to change."
 msgstr "Нічого змінювати."
 
@@ -1164,7 +1174,7 @@ msgid "Download PDF"
 msgstr "Завантажити PDF"
 
 #: templates/assessments/detail.html:11 templates/assessments/list.html:33
-#: templates/core/dashboard.html:68
+#: templates/core/dashboard.html:69
 msgid "unpublished changes"
 msgstr "неопубліковані зміни"
 
@@ -1186,7 +1196,7 @@ msgid "Warning"
 msgstr "Попередження"
 
 #: templates/assessments/detail.html:36 templates/assessments/detail.html:137
-#: templates/assessments/list.html:37 templates/core/dashboard.html:70
+#: templates/assessments/list.html:37 templates/core/dashboard.html:71
 #: templates/delivery/create.html:35 templates/delivery/pick.html:27
 msgid "Open session"
 msgstr "Відкрити сесію"
@@ -1219,7 +1229,7 @@ msgstr "Налаштування тесту"
 
 #: templates/assessments/detail.html:53 templates/assessments/list.html:24
 #: templates/assessments/list.html:34 templates/delivery/take.html:33
-#: templates/reports/session.html:108
+#: templates/reports/session.html:111
 msgid "Questions"
 msgstr "Запитання"
 
@@ -1259,8 +1269,8 @@ msgstr "хв"
 msgid "Delete variant"
 msgstr "Видалити варіант"
 
-#: templates/assessments/detail.html:73 templates/reports/session.html:114
-#: templates/reports/session.html:122
+#: templates/assessments/detail.html:73 templates/reports/session.html:117
+#: templates/reports/session.html:125
 msgid "Question"
 msgstr "Запитання"
 
@@ -1269,13 +1279,13 @@ msgid "Type"
 msgstr "Тип"
 
 #: templates/assessments/detail.html:75 templates/assessments/detail.html:84
-#: templates/assessments/editor/question.html:83 templates/assessments/editor/settings.html:67
-#: templates/reports/attempt.html:109
+#: templates/assessments/editor/question.html:87 templates/assessments/editor/settings.html:71
+#: templates/reports/attempt.html:115
 msgid "Points"
 msgstr "Бали"
 
 #: templates/assessments/detail.html:76 templates/assessments/list.html:26
-#: templates/core/dashboard.html:63 templates/manage/teachers.html:33
+#: templates/core/dashboard.html:64 templates/manage/teachers.html:33
 #: templates/people/roster/group.html:38 templates/people/roster/groups.html:24
 #: templates/people/roster/students.html:44
 msgid "Actions"
@@ -1310,7 +1320,7 @@ msgid "Delete question %(n)s"
 msgstr "Видалити запитання %(n)s"
 
 #: templates/assessments/detail.html:97 templates/assessments/list.html:41
-#: templates/delivery/list.html:42 templates/delivery/share.html:79
+#: templates/delivery/list.html:42 templates/delivery/share.html:88
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1392,7 +1402,7 @@ msgstr ""
 #: templates/assessments/editor/confirm_delete.html:13
 #: templates/assessments/editor/confirm_delete_test.html:22
 #: templates/assessments/editor/confirm_delete_variant.html:14
-#: templates/assessments/editor/question.html:116 templates/assessments/editor/settings.html:91
+#: templates/assessments/editor/question.html:123 templates/assessments/editor/settings.html:98
 #: templates/delivery/confirm_close.html:17 templates/delivery/confirm_delete.html:17
 #: templates/delivery/create.html:36 templates/delivery/link.html:80
 #: templates/manage/teacher_create.html:19 templates/manage/teacher_edit.html:25
@@ -1471,7 +1481,7 @@ msgstr "Опубліковані версії та завершені сесії
 msgid "New test"
 msgstr "Новий тест"
 
-#: templates/assessments/editor/create.html:15 templates/assessments/editor/settings.html:20
+#: templates/assessments/editor/create.html:15 templates/assessments/editor/settings.html:22
 #: templates/delivery/list.html:22
 msgid "Title"
 msgstr "Назва"
@@ -1508,244 +1518,244 @@ msgstr "Редагування запитання"
 msgid "Back to the test"
 msgstr "Назад до тесту"
 
-#: templates/assessments/editor/question.html:23
+#: templates/assessments/editor/question.html:25
 msgid "Question text"
 msgstr "Текст запитання"
 
-#: templates/assessments/editor/question.html:29
+#: templates/assessments/editor/question.html:31
 msgid "Answer options"
 msgstr "Варіанти відповіді"
 
-#: templates/assessments/editor/question.html:31
+#: templates/assessments/editor/question.html:33
 msgid "Mark the one correct option."
 msgstr "Позначте один правильний варіант."
 
-#: templates/assessments/editor/question.html:32
+#: templates/assessments/editor/question.html:34
 msgid "Mark every correct option."
 msgstr "Позначте всі правильні варіанти."
 
-#: templates/assessments/editor/question.html:33
+#: templates/assessments/editor/question.html:35
 msgid "Mark the correct options. Students must choose exactly the number set below."
 msgstr "Позначте правильні варіанти. Учні мають вибрати рівно стільки, скільки вказано нижче."
 
-#: templates/assessments/editor/question.html:34
+#: templates/assessments/editor/question.html:36
 msgid "Clear the text of an option to remove it."
 msgstr "Щоб прибрати варіант, очистьте його текст."
 
-#: templates/assessments/editor/question.html:41 templates/assessments/editor/question.html:43
+#: templates/assessments/editor/question.html:43 templates/assessments/editor/question.html:45
 msgid "Option %(n)s is correct"
 msgstr "Варіант %(n)s правильний"
 
-#: templates/assessments/editor/question.html:45
+#: templates/assessments/editor/question.html:47
 msgid "Option %(n)s text"
 msgstr "Текст варіанта %(n)s"
 
-#: templates/assessments/editor/question.html:48
+#: templates/assessments/editor/question.html:50
 msgid "Add an option"
 msgstr "Додати варіант"
 
 #: apps/reports/paper_pdf.py:406 apps/reports/pdf.py:238
-#: templates/assessments/editor/question.html:54 templates/reports/attempt.html:91
+#: templates/assessments/editor/question.html:56 templates/reports/attempt.html:94
 msgid "Accepted answers"
 msgstr "Допустимі відповіді"
 
-#: templates/assessments/editor/question.html:56
+#: templates/assessments/editor/question.html:58
 msgid "One accepted answer per line."
 msgstr "Одна прийнятна відповідь у рядку."
 
-#: templates/assessments/editor/question.html:59
+#: templates/assessments/editor/question.html:61
 msgid "Answer is"
 msgstr "Відповідь є"
 
-#: templates/assessments/editor/question.html:61
+#: templates/assessments/editor/question.html:63
 msgid "Text"
 msgstr "Текстом"
 
-#: templates/assessments/editor/question.html:62
+#: templates/assessments/editor/question.html:64
 msgid "A number"
 msgstr "Числом"
 
-#: templates/assessments/editor/question.html:66
+#: templates/assessments/editor/question.html:68
 msgid "Tolerance (numbers only)"
 msgstr "Допуск (лише для чисел)"
 
-#: templates/assessments/editor/question.html:68
+#: templates/assessments/editor/question.html:70
 msgid "How far a number may be from an accepted answer and still count. Empty means exact."
 msgstr ""
 "На скільки число може відрізнятися від прийнятної відповіді й усе одно зараховуватися. Порожньо "
 "означає точний збіг."
 
-#: templates/assessments/editor/question.html:70
+#: templates/assessments/editor/question.html:72
 msgid "Capital letters matter"
 msgstr "Враховувати великі літери"
 
-#: templates/assessments/editor/question.html:71
+#: templates/assessments/editor/question.html:73
 msgid "Send answers that do not match to me for review"
 msgstr "Надсилати мені на перевірку відповіді, що не збігаються"
 
-#: templates/assessments/editor/question.html:76
+#: templates/assessments/editor/question.html:78
 msgid "Grading notes"
 msgstr "Критерії оцінювання"
 
-#: templates/assessments/editor/question.html:78
+#: templates/assessments/editor/question.html:80
 msgid "Shown to you while grading, never to students."
 msgstr "Показуються вам під час перевірки, учням — ніколи."
 
-#: templates/assessments/editor/question.html:89
+#: templates/assessments/editor/question.html:93
 msgid "Scoring"
 msgstr "Нарахування балів"
 
-#: templates/assessments/editor/question.html:91
+#: templates/assessments/editor/question.html:95
 msgid "Partial credit"
 msgstr "Часткові бали"
 
-#: templates/assessments/editor/question.html:92
+#: templates/assessments/editor/question.html:96
 msgid "All or nothing"
 msgstr "Усе або нічого"
 
-#: templates/assessments/editor/question.html:93
+#: templates/assessments/editor/question.html:97
 msgid "Per option"
 msgstr "За кожен варіант"
 
-#: templates/assessments/editor/question.html:98
+#: templates/assessments/editor/question.html:102
 msgid "Number of answers to choose"
 msgstr "Кількість відповідей для вибору"
 
-#: templates/assessments/editor/question.html:103
+#: templates/assessments/editor/question.html:107
 msgid "Penalty for a wrong answer (0 to 1)"
 msgstr "Штраф за хибну відповідь (від 0 до 1)"
 
-#: templates/assessments/editor/question.html:105
+#: templates/assessments/editor/question.html:109
 msgid "A fraction of the points taken off. Empty means no penalty."
 msgstr "Частка балів, яка віднімається. Порожньо означає без штрафу."
 
-#: templates/assessments/editor/question.html:110
+#: templates/assessments/editor/question.html:114
 msgid "Hint for the student (optional)"
 msgstr "Підказка для учня (необов'язково)"
 
-#: templates/assessments/editor/question.html:113
+#: templates/assessments/editor/question.html:117
 msgid "The student must answer this question"
 msgstr "Учень має відповісти на це запитання"
 
-#: templates/assessments/editor/question.html:118 templates/people/roster/student_form.html:38
+#: templates/assessments/editor/question.html:125 templates/people/roster/student_form.html:38
 msgid "Save and add another"
 msgstr "Зберегти й додати ще"
 
-#: templates/assessments/editor/question.html:119
+#: templates/assessments/editor/question.html:126
 msgid "Save question"
 msgstr "Зберегти запитання"
 
-#: templates/assessments/editor/settings.html:24
+#: templates/assessments/editor/settings.html:26
 msgid "Description"
 msgstr "Опис"
 
-#: templates/assessments/editor/settings.html:28
+#: templates/assessments/editor/settings.html:30
 msgid "Language of the test"
 msgstr "Мова тесту"
 
-#: templates/assessments/editor/settings.html:37
+#: templates/assessments/editor/settings.html:39
 msgid "Taking the test"
 msgstr "Проходження тесту"
 
-#: templates/assessments/editor/settings.html:39
+#: templates/assessments/editor/settings.html:41
 msgid "Time limit in minutes"
 msgstr "Обмеження часу, хвилин"
 
-#: templates/assessments/editor/settings.html:41
+#: templates/assessments/editor/settings.html:43
 msgid "Leave empty for no time limit."
 msgstr "Залиште порожнім, якщо обмеження часу немає."
 
-#: templates/assessments/editor/settings.html:44
+#: templates/assessments/editor/settings.html:46
 msgid "Attempts per student"
 msgstr "Спроб на учня"
 
-#: templates/assessments/editor/settings.html:47
+#: templates/assessments/editor/settings.html:49
 msgid "Shuffle the questions"
 msgstr "Перемішувати запитання"
 
-#: templates/assessments/editor/settings.html:48
+#: templates/assessments/editor/settings.html:50
 msgid "Shuffle the answer options"
 msgstr "Перемішувати варіанти відповіді"
 
-#: templates/assessments/editor/settings.html:49
+#: templates/assessments/editor/settings.html:51
 msgid "One question per page"
 msgstr "Одне запитання на сторінці"
 
-#: templates/assessments/editor/settings.html:51
+#: templates/assessments/editor/settings.html:53
 msgid "What the student sees at the end"
 msgstr "Що учень бачить наприкінці"
 
-#: templates/assessments/editor/settings.html:54
+#: templates/assessments/editor/settings.html:56
 msgid "Nothing, only that it was submitted"
 msgstr "Нічого, лише що роботу надіслано"
 
-#: templates/assessments/editor/settings.html:54
+#: templates/assessments/editor/settings.html:56
 msgid "Score and grade"
 msgstr "Бали та оцінку"
 
-#: templates/assessments/editor/settings.html:54
+#: templates/assessments/editor/settings.html:56
 msgid "Score, grade and correct answers"
 msgstr "Бали, оцінку та правильні відповіді"
 
-#: templates/assessments/editor/settings.html:61
+#: templates/assessments/editor/settings.html:65
 msgid "Grading"
 msgstr "Оцінювання"
 
-#: templates/assessments/editor/settings.html:62
+#: templates/assessments/editor/settings.html:66
 msgid "Give a grade"
 msgstr "Виставляти оцінку"
 
-#: templates/assessments/editor/settings.html:64
+#: templates/assessments/editor/settings.html:68
 msgid "Grade scale"
 msgstr "Шкала оцінок"
 
 #: apps/people/views_profile.py:178 apps/reports/student_pdf.py:177 apps/reports/views.py:466
-#: templates/assessments/editor/settings.html:67 templates/people/profile/student.html:94
+#: templates/assessments/editor/settings.html:71 templates/people/profile/student.html:94
 #: templates/people/profile/student.html:105
 msgid "Percent"
 msgstr "Відсоток"
 
-#: templates/assessments/editor/settings.html:67
+#: templates/assessments/editor/settings.html:71
 msgid "Pass / fail"
 msgstr "Зараховано / не зараховано"
 
-#: templates/assessments/editor/settings.html:67
+#: templates/assessments/editor/settings.html:71
 msgid "12-point scale"
 msgstr "12-бальна шкала"
 
-#: templates/assessments/editor/settings.html:67
+#: templates/assessments/editor/settings.html:71
 msgid "5-point scale"
 msgstr "5-бальна шкала"
 
-#: templates/assessments/editor/settings.html:67
+#: templates/assessments/editor/settings.html:71
 msgid "Custom (set in the JSON)"
 msgstr "Власна (задається в JSON)"
 
-#: templates/assessments/editor/settings.html:72
+#: templates/assessments/editor/settings.html:76
 msgid "Pass mark, percent"
 msgstr "Прохідний бал, відсотків"
 
-#: templates/assessments/editor/settings.html:78
+#: templates/assessments/editor/settings.html:82
 msgid "What the student fills in before starting"
 msgstr "Що учень заповнює перед початком"
 
-#: templates/assessments/editor/settings.html:79
+#: templates/assessments/editor/settings.html:83
 msgid "Clear the label to remove a field."
 msgstr "Щоб прибрати поле, очистьте його назву."
 
-#: templates/assessments/editor/settings.html:83
+#: templates/assessments/editor/settings.html:87
 msgid "Field %(n)s: label"
 msgstr "Поле %(n)s: назва"
 
-#: templates/assessments/editor/settings.html:84
+#: templates/assessments/editor/settings.html:88
 msgid "Required"
 msgstr "Обов'язкове"
 
-#: templates/assessments/editor/settings.html:87
+#: templates/assessments/editor/settings.html:91
 msgid "Add a field"
 msgstr "Додати поле"
 
-#: templates/assessments/editor/settings.html:92
+#: templates/assessments/editor/settings.html:99
 msgid "Save settings"
 msgstr "Зберегти налаштування"
 
@@ -1828,13 +1838,13 @@ msgstr "Кожен учень отримує один із них, по черз
 msgid "Or a new project (optional)"
 msgstr "Або новий проєкт (необов’язково)"
 
-#: templates/assessments/list.html:3 templates/assessments/list.html:8 templates/base.html:19
+#: templates/assessments/list.html:3 templates/assessments/list.html:8 templates/base.html:20
 #: templates/manage/home.html:25 templates/manage/teachers.html:31 templates/manage/teachers.html:44
 msgid "Tests"
 msgstr "Тести"
 
 #: apps/people/views_profile.py:170 apps/reports/student_pdf.py:177
-#: templates/assessments/list.html:22 templates/core/dashboard.html:63
+#: templates/assessments/list.html:22 templates/core/dashboard.html:64
 #: templates/delivery/list.html:23 templates/delivery/list.html:34
 #: templates/people/profile/student.html:91 templates/people/profile/student.html:102
 #: templates/people/profile/student.html:125 templates/people/profile/student.html:133
@@ -1842,20 +1852,20 @@ msgid "Test"
 msgstr "Тест"
 
 #: apps/people/views_profile.py:175 apps/reports/views.py:461 templates/assessments/list.html:23
-#: templates/assessments/list.html:33 templates/core/dashboard.html:63
-#: templates/core/dashboard.html:68 templates/delivery/link.html:34 templates/delivery/link.html:45
-#: templates/delivery/list.html:25 templates/delivery/list.html:36 templates/delivery/share.html:89
-#: templates/delivery/share.html:98 templates/manage/teachers.html:29
+#: templates/assessments/list.html:33 templates/core/dashboard.html:64
+#: templates/core/dashboard.html:69 templates/delivery/link.html:34 templates/delivery/link.html:45
+#: templates/delivery/list.html:25 templates/delivery/list.html:36 templates/delivery/share.html:99
+#: templates/delivery/share.html:108 templates/manage/teachers.html:29
 #: templates/manage/teachers.html:42 templates/people/profile/student.html:20
 #: templates/people/profile/student.html:126 templates/people/profile/student.html:134
 #: templates/people/roster/group.html:37 templates/people/roster/group.html:46
 #: templates/people/roster/students.html:43 templates/people/roster/students.html:53
-#: templates/reports/session.html:76 templates/reports/session.html:90
+#: templates/reports/session.html:79 templates/reports/session.html:93
 msgid "Status"
 msgstr "Статус"
 
 #: templates/assessments/list.html:25 templates/assessments/list.html:35
-#: templates/core/dashboard.html:63 templates/core/dashboard.html:69
+#: templates/core/dashboard.html:64 templates/core/dashboard.html:70
 msgid "Updated"
 msgstr "Оновлено"
 
@@ -1869,32 +1879,32 @@ msgstr "Редагувати"
 msgid "No tests in this project yet."
 msgstr "У цьому проєкті ще немає тестів."
 
-#: templates/base.html:12
+#: templates/base.html:13
 msgid "Skip to content"
 msgstr "Перейти до вмісту"
 
-#: templates/base.html:18
+#: templates/base.html:19
 msgid "Main"
 msgstr "Основна навігація"
 
-#: templates/base.html:20 templates/delivery/list.html:3 templates/delivery/list.html:7
+#: templates/base.html:21 templates/delivery/list.html:3 templates/delivery/list.html:7
 #: templates/manage/home.html:30 templates/manage/teachers.html:32 templates/manage/teachers.html:45
 msgid "Sessions"
 msgstr "Сесії"
 
-#: templates/base.html:21 templates/people/roster/_tabs.html:2
+#: templates/base.html:22 templates/people/roster/_tabs.html:2
 msgid "People"
 msgstr "Люди"
 
-#: templates/base.html:22
+#: templates/base.html:23
 msgid "Manage"
 msgstr "Керування"
 
-#: templates/base.html:23 templates/core/help.html:3 templates/core/help.html:8
+#: templates/base.html:24 templates/core/help.html:3 templates/core/help.html:8
 msgid "Help"
 msgstr "Довідка"
 
-#: templates/base.html:28
+#: templates/base.html:29
 msgid "Log out"
 msgstr "Вийти"
 
@@ -1979,40 +1989,40 @@ msgstr[0] "%(n)s учень"
 msgstr[1] "%(n)s учні"
 msgstr[2] "%(n)s учнів"
 
-#: templates/core/dashboard.html:36
+#: templates/core/dashboard.html:37
 msgid "Open sessions"
 msgstr "Відкриті сесії"
 
-#: templates/core/dashboard.html:37 templates/delivery/pick.html:37 templates/delivery/share.html:78
+#: templates/core/dashboard.html:38 templates/delivery/pick.html:37 templates/delivery/share.html:87
 #: templates/people/roster/group.html:88
 msgid "All sessions"
 msgstr "Усі сесії"
 
-#: apps/people/views_profile.py:172 apps/reports/student_pdf.py:177 templates/core/dashboard.html:41
+#: apps/people/views_profile.py:172 apps/reports/student_pdf.py:177 templates/core/dashboard.html:42
 #: templates/people/profile/student.html:92 templates/people/profile/student.html:103
 msgid "Session"
 msgstr "Сесія"
 
-#: templates/core/dashboard.html:41 templates/core/dashboard.html:46 templates/delivery/list.html:24
+#: templates/core/dashboard.html:42 templates/core/dashboard.html:47 templates/delivery/list.html:24
 #: templates/delivery/list.html:35 templates/people/gradebook/gradebook.html:79
 msgid "Code"
 msgstr "Код"
 
-#: templates/core/dashboard.html:41 templates/core/dashboard.html:47
-#: templates/delivery/share.html:82 templates/delivery/share.html:83
+#: templates/core/dashboard.html:42 templates/core/dashboard.html:48
+#: templates/delivery/share.html:92 templates/delivery/share.html:93
 #: templates/reports/session.html:23
 msgid "Takers"
 msgstr "Учасники"
 
-#: templates/core/dashboard.html:53 templates/delivery/list.html:50
+#: templates/core/dashboard.html:54 templates/delivery/list.html:50
 msgid "No open sessions. Open a session from a published test."
 msgstr "Відкритих сесій немає. Відкрийте сесію з опублікованого тесту."
 
-#: templates/core/dashboard.html:59
+#: templates/core/dashboard.html:60
 msgid "Recent tests"
 msgstr "Останні тести"
 
-#: templates/core/dashboard.html:60
+#: templates/core/dashboard.html:61
 msgid "All tests"
 msgstr "Усі тести"
 
@@ -2119,7 +2129,7 @@ msgid "Your teacher shows a short code, or a QR code to scan."
 msgstr "Вчитель покаже короткий код або QR-код для сканування."
 
 #: apps/people/views_profile.py:173 templates/core/landing.html:12
-#: templates/delivery/enter_error.html:11 templates/delivery/share.html:29
+#: templates/delivery/enter_error.html:11 templates/delivery/share.html:31
 msgid "Session code"
 msgstr "Код сесії"
 
@@ -2131,7 +2141,7 @@ msgstr "Приєднатися"
 msgid "Teacher log in"
 msgstr "Вхід для вчителя"
 
-#: apps/accounts/forms.py:295 templates/delivery/_identity.html:9
+#: apps/accounts/forms.py:310 templates/delivery/_identity.html:9
 msgid "Your name"
 msgstr "Ваше ім’я"
 
@@ -2167,7 +2177,7 @@ msgstr "PIN-код, який вам дав учитель."
 msgid "optional"
 msgstr "необов’язково"
 
-#: templates/delivery/_identity.html:36 templates/delivery/share.html:31
+#: templates/delivery/_identity.html:36 templates/delivery/share.html:33
 msgid "Access code"
 msgstr "Код доступу"
 
@@ -2207,7 +2217,7 @@ msgid "%(linked)s of %(joined)s linked to students."
 msgstr "Прив’язано до учнів: %(linked)s із %(joined)s."
 
 #: templates/delivery/confirm_close.html:3 templates/delivery/confirm_close.html:16
-#: templates/delivery/share.html:67
+#: templates/delivery/share.html:76
 msgid "Close session"
 msgstr "Закрити сесію"
 
@@ -2317,14 +2327,14 @@ msgstr "Ваш результат"
 #: apps/reports/views.py:467 templates/delivery/done.html:23
 #: templates/people/profile/student.html:95 templates/people/profile/student.html:106
 #: templates/reports/attempt.html:57 templates/reports/session.html:40
-#: templates/reports/session.html:80 templates/reports/session.html:94
+#: templates/reports/session.html:83 templates/reports/session.html:97
 msgid "Grade"
 msgstr "Оцінка"
 
 #: templates/delivery/done.html:23 templates/delivery/link.html:46
 #: templates/people/gradebook/gradebook.html:102 templates/people/gradebook/gradebook.html:111
 #: templates/people/gradebook/gradebook.html:122 templates/people/gradebook/gradebook.html:127
-#: templates/reports/session.html:93
+#: templates/reports/session.html:96
 msgid "provisional"
 msgstr "попередньо"
 
@@ -2352,7 +2362,7 @@ msgstr "Ваша відповідь"
 msgid "none"
 msgstr "немає"
 
-#: templates/delivery/done.html:39 templates/reports/attempt.html:91
+#: templates/delivery/done.html:39 templates/reports/attempt.html:94
 msgid "Correct answer"
 msgstr "Правильна відповідь"
 
@@ -2373,7 +2383,7 @@ msgid "No open session has the code \"%(entered)s\". Check the code and try agai
 msgstr "Відкритої сесії з кодом «%(entered)s» не знайдено. Перевірте код і спробуйте ще раз."
 
 #: templates/delivery/link.html:3 templates/delivery/link.html:9 templates/delivery/list.html:41
-#: templates/delivery/share.html:76 templates/reports/session.html:16
+#: templates/delivery/share.html:85 templates/reports/session.html:16
 msgid "Link to students"
 msgstr "Прив’язати до учнів"
 
@@ -2381,7 +2391,7 @@ msgstr "Прив’язати до учнів"
 msgid "Session page"
 msgstr "Сторінка сесії"
 
-#: templates/delivery/link.html:14 templates/delivery/list.html:40 templates/delivery/share.html:75
+#: templates/delivery/link.html:14 templates/delivery/list.html:40 templates/delivery/share.html:84
 #: templates/reports/session.html:3 templates/reports/session.html:10
 msgid "Results"
 msgstr "Результати"
@@ -2416,8 +2426,8 @@ msgstr "Введене ім’я"
 #: apps/reports/views.py:464 templates/delivery/link.html:35 templates/delivery/link.html:46
 #: templates/people/profile/student.html:93 templates/people/profile/student.html:104
 #: templates/reports/attempt.html:56 templates/reports/attempt_void.html:11
-#: templates/reports/session.html:40 templates/reports/session.html:79
-#: templates/reports/session.html:93
+#: templates/reports/session.html:40 templates/reports/session.html:82
+#: templates/reports/session.html:96
 msgid "Score"
 msgstr "Бали"
 
@@ -2474,7 +2484,7 @@ msgstr "Показувати закриті сесії"
 
 #: apps/reports/student_pdf.py:147 templates/delivery/list.html:26 templates/delivery/list.html:37
 #: templates/people/profile/student.html:59 templates/people/profile/student.html:69
-#: templates/reports/session.html:40 templates/reports/session.html:57
+#: templates/reports/session.html:40 templates/reports/session.html:58
 msgid "Attempts"
 msgstr "Спроби"
 
@@ -2552,7 +2562,9 @@ msgstr "Питання відкриються, коли ви натиснете 
 #: templates/delivery/session.html:31
 msgid ""
 "After that, leaving the test page (for another tab or app) is recorded, and your teacher sees it."
-msgstr "Після цього вихід зі сторінки тесту (в іншу вкладку чи застосунок) фіксується, і вчитель це бачить."
+msgstr ""
+"Після цього вихід зі сторінки тесту (в іншу вкладку чи застосунок) фіксується, і вчитель це "
+"бачить."
 
 #: templates/delivery/session.html:33
 msgid "Start"
@@ -2589,71 +2601,84 @@ msgstr "У цьому класі немає активних учнів, тож 
 msgid "Open the class page"
 msgstr "Відкрити сторінку класу"
 
-#: templates/delivery/share.html:26
+#: templates/delivery/share.html:28
 msgid "Join this session"
 msgstr "Приєднатися до сесії"
 
-#: templates/delivery/share.html:27
+#: templates/delivery/share.html:29
 msgid "QR code with the session link"
 msgstr "QR-код із посиланням на сесію"
 
-#: templates/delivery/share.html:34
+#: templates/delivery/share.html:37
+msgid "First connect to the Wi-Fi network"
+msgstr "Спершу під'єднайтеся до мережі Wi-Fi"
+
+#: templates/delivery/share.html:40
+msgid "The Wi-Fi network name is not known."
+msgstr "Назву мережі Wi-Fi не визначено."
+
+#: templates/delivery/share.html:40
+msgid "Type it in the settings"
+msgstr "Вкажіть її в налаштуваннях"
+
+#: templates/delivery/share.html:42
 msgid "Scan the QR code or open"
 msgstr "Скануйте QR-код або відкрийте посилання"
 
-#: templates/delivery/share.html:41
+#: templates/delivery/share.html:49
 msgid "Network address:"
 msgstr "Адреса в мережі:"
 
-#: templates/delivery/share.html:52
+#: templates/delivery/share.html:60
 msgid "Back to the session page"
 msgstr "Назад до сторінки сесії"
 
-#: templates/delivery/share.html:56
+#: templates/delivery/share.html:65
 msgid "Add time"
 msgstr "Додати час"
 
-#: templates/delivery/share.html:58
+#: templates/delivery/share.html:67
 msgid "Add time for everyone still working:"
 msgstr "Додати час усім, хто ще працює:"
 
-#: templates/delivery/share.html:59
+#: templates/delivery/share.html:68
 msgid "+%(n)s min"
 msgstr "+%(n)s хв"
 
-#: templates/delivery/share.html:72
+#: templates/delivery/share.html:81
 msgid "Reopen session"
 msgstr "Відкрити сесію знову"
 
-#: templates/delivery/share.html:77
+#: templates/delivery/share.html:86
 msgid "Presentation mode"
 msgstr "Режим показу"
 
-#: templates/delivery/share.html:84
+#: templates/delivery/share.html:94
 msgid "Nobody has joined yet."
 msgstr "Ще ніхто не приєднався."
 
 #: apps/people/models.py:16 apps/reports/views.py:417 apps/reports/views.py:419
-#: templates/delivery/share.html:88 templates/manage/teachers.html:26
+#: templates/delivery/share.html:98 templates/manage/teachers.html:26
 #: templates/manage/teachers.html:39 templates/reports/attempt.html:37
-#: templates/reports/session.html:73 templates/reports/session.html:87
+#: templates/reports/session.html:76 templates/reports/session.html:90
 msgid "Name"
 msgstr "Ім’я"
 
-#: templates/delivery/share.html:90 templates/delivery/share.html:99 templates/delivery/take.html:98
+#: templates/delivery/share.html:100 templates/delivery/share.html:109
+#: templates/delivery/take.html:98
 msgid "Answered"
 msgstr "Дано відповідей"
 
-#: templates/delivery/share.html:91 templates/delivery/share.html:100
-#: templates/reports/session.html:77 templates/reports/session.html:91
+#: templates/delivery/share.html:101 templates/delivery/share.html:110
+#: templates/reports/session.html:80 templates/reports/session.html:94
 msgid "Left the page"
 msgstr "Виходи зі сторінки"
 
-#: templates/delivery/share.html:94 templates/delivery/share.html:99
+#: templates/delivery/share.html:104 templates/delivery/share.html:109
 msgid "of"
 msgstr "з"
 
-#: templates/delivery/share.html:105
+#: templates/delivery/share.html:115
 msgid ""
 "“Left the page” is reported by the student's browser: switching to another app or tab, locking the"
 " phone or opening a notification all count."
@@ -2661,11 +2686,11 @@ msgstr ""
 "«Виходи зі сторінки» повідомляє браузер учня: рахується перехід до іншого застосунку чи вкладки, "
 "блокування телефона або відкрите сповіщення."
 
-#: templates/delivery/share.html:109
+#: templates/delivery/share.html:120
 msgid "Work handed in"
 msgstr "Роботу здано"
 
-#: templates/delivery/share.html:109
+#: templates/delivery/share.html:120
 msgid "Handed in automatically"
 msgstr "Здано автоматично"
 
@@ -2688,7 +2713,8 @@ msgstr "Вихід із цієї сторінки (в іншу вкладку ч
 #: templates/delivery/take.html:28
 msgid ""
 "The student fills this in on the start page and presses Start. The questions come after that."
-msgstr "Учень заповнює це на стартовій сторінці й натискає «Розпочати». Питання з'являються після цього."
+msgstr ""
+"Учень заповнює це на стартовій сторінці й натискає «Розпочати». Питання з'являються після цього."
 
 #: templates/delivery/take.html:33 templates/delivery/take.html:34
 msgid "answered"
@@ -2941,7 +2967,7 @@ msgstr "Сторінка реєстрації:"
 
 #: templates/manage/settings.html:20 templates/manage/teacher_edit.html:24
 #: templates/people/roster/group_form.html:17 templates/people/roster/student_form.html:37
-#: templates/reports/attempt.html:145
+#: templates/reports/attempt.html:151
 msgid "Save"
 msgstr "Зберегти"
 
@@ -2969,7 +2995,7 @@ msgstr ""
 msgid "Set or reset password"
 msgstr "Встановити або скинути пароль"
 
-#: apps/accounts/forms.py:69 apps/accounts/forms.py:243 apps/accounts/forms.py:301
+#: apps/accounts/forms.py:69 apps/accounts/forms.py:258 apps/accounts/forms.py:316
 #: templates/manage/teacher_edit.html:14 templates/manage/teacher_password.html:15
 #: templates/manage/teachers.html:27 templates/manage/teachers.html:40
 #: templates/registration/login.html:14
@@ -2983,7 +3009,7 @@ msgstr[0] "%(n)s сесія"
 msgstr[1] "%(n)s сесії"
 msgstr[2] "%(n)s сесій"
 
-#: apps/accounts/forms.py:62 apps/accounts/forms.py:255 apps/accounts/forms.py:307
+#: apps/accounts/forms.py:62 apps/accounts/forms.py:270 apps/accounts/forms.py:322
 #: templates/manage/teacher_password.html:3 templates/manage/teachers.html:49
 #: templates/registration/login.html:19
 msgid "Password"
@@ -3105,7 +3131,7 @@ msgstr "Усі проєкти"
 msgid "Sessions since"
 msgstr "Сесії від дати"
 
-#: templates/people/gradebook/gradebook.html:35 templates/reports/session.html:67
+#: templates/people/gradebook/gradebook.html:35 templates/reports/session.html:69
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -4151,7 +4177,7 @@ msgstr[1] "ще %(n)s відповіді потребують перевірки
 msgstr[2] "ще %(n)s відповідей потребують перевірки"
 
 #: apps/reports/pdf.py:189 apps/reports/views.py:469 templates/reports/attempt.html:61
-#: templates/reports/attempt.html:127 templates/reports/session.html:93
+#: templates/reports/attempt.html:133 templates/reports/session.html:96
 msgid "Extra points"
 msgstr "Додаткові бали"
 
@@ -4172,24 +4198,24 @@ msgid "Grading is disabled for this test."
 msgstr "Для цього тесту оцінювання вимкнено."
 
 #: apps/reports/paper_pdf.py:369 apps/reports/pdf.py:232 apps/reports/pdf.py:234
-#: templates/reports/attempt.html:81
+#: templates/reports/attempt.html:82
 msgid "Answer"
 msgstr "Відповідь"
 
 #: apps/reports/data.py:144 apps/reports/pdf.py:229 apps/reports/pdf.py:236
-#: templates/reports/attempt.html:87
+#: templates/reports/attempt.html:88
 msgid "No answer"
 msgstr "Немає відповіді"
 
-#: apps/reports/paper_pdf.py:409 templates/reports/attempt.html:94
+#: apps/reports/paper_pdf.py:409 templates/reports/attempt.html:99
 msgid "Rubric"
 msgstr "Критерії оцінювання"
 
-#: apps/reports/pdf.py:243 templates/reports/attempt.html:100 templates/reports/attempt.html:113
+#: apps/reports/pdf.py:243 templates/reports/attempt.html:106 templates/reports/attempt.html:119
 msgid "Comment"
 msgstr "Коментар"
 
-#: templates/reports/attempt.html:128
+#: templates/reports/attempt.html:134
 msgid ""
 "For the whole work: an extra task, an oral answer, neatness. A negative number takes points off. "
 "The score never goes below 0 or above the maximum."
@@ -4197,23 +4223,23 @@ msgstr ""
 "За всю роботу: додаткове завдання, усна відповідь, охайність. Від'ємне число знімає бали. Сума не "
 "буває меншою за 0 і більшою за максимум."
 
-#: templates/reports/attempt.html:131
+#: templates/reports/attempt.html:137
 msgid "Points, from −%(max)s to +%(max)s"
 msgstr "Бали, від −%(max)s до +%(max)s"
 
-#: apps/reports/views.py:470 templates/reports/attempt.html:135
+#: apps/reports/views.py:470 templates/reports/attempt.html:141
 msgid "What for"
 msgstr "За що"
 
-#: templates/reports/attempt.html:136
+#: templates/reports/attempt.html:142
 msgid "For example: the extra task done"
 msgstr "Наприклад: виконано додаткове завдання"
 
-#: templates/reports/attempt.html:147
+#: templates/reports/attempt.html:153
 msgid "Save and go to the next unreviewed attempt"
 msgstr "Зберегти й перейти до наступної неперевіреної спроби"
 
-#: templates/reports/attempt.html:149
+#: templates/reports/attempt.html:155
 msgid "Save and return to the results"
 msgstr "Зберегти й повернутися до результатів"
 
@@ -4279,32 +4305,32 @@ msgstr "Почати перевірку"
 msgid "Grading is disabled for this test: answers are collected but not scored."
 msgstr "Для цього тесту оцінювання вимкнено: відповіді збираються, але не оцінюються."
 
-#: templates/reports/session.html:62
+#: templates/reports/session.html:64
 msgid "Show"
 msgstr "Показати"
 
-#: apps/reports/views.py:462 templates/reports/session.html:74 templates/reports/session.html:88
+#: apps/reports/views.py:462 templates/reports/session.html:77 templates/reports/session.html:91
 msgid "Started"
 msgstr "Розпочато"
 
 #: apps/reports/pdf.py:115 apps/reports/views.py:393 apps/reports/views.py:459
-#: templates/reports/session.html:75 templates/reports/session.html:89
+#: templates/reports/session.html:78 templates/reports/session.html:92
 msgid "Variant"
 msgstr "Варіант"
 
-#: templates/reports/session.html:90
+#: templates/reports/session.html:93
 msgid "needs review"
 msgstr "потребує перевірки"
 
-#: apps/people/views_gradebook.py:131 templates/reports/session.html:100
+#: apps/people/views_gradebook.py:131 templates/reports/session.html:103
 msgid "* Provisional: some answers still wait for review, so the number may change."
 msgstr "* Попередньо: деякі відповіді ще чекають на перевірку, тому число може змінитися."
 
-#: apps/reports/pdf.py:337 templates/reports/session.html:102
+#: apps/reports/pdf.py:337 templates/reports/session.html:105
 msgid "No attempts yet."
 msgstr "Спроб ще немає."
 
-#: templates/reports/session.html:110
+#: templates/reports/session.html:113
 msgid "%(n)s finished attempt"
 msgid_plural "%(n)s finished attempts"
 msgstr[0] "%(n)s завершена спроба"
@@ -4312,15 +4338,15 @@ msgstr[1] "%(n)s завершені спроби"
 msgstr[2] "%(n)s завершених спроб"
 
 #: apps/delivery/taker_views.py:484 apps/reports/data.py:140 apps/reports/pdf.py:238
-#: templates/reports/session.html:115 templates/reports/session.html:123
+#: templates/reports/session.html:118 templates/reports/session.html:126
 msgid "Correct"
 msgstr "Правильно"
 
-#: templates/reports/session.html:116
+#: templates/reports/session.html:119
 msgid "Most chosen wrong option"
 msgstr "Найчастіший неправильний варіант"
 
-#: templates/reports/session.html:124
+#: templates/reports/session.html:127
 msgid "Top wrong answer"
 msgstr "Часта помилка"
 

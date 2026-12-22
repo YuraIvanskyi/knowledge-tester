@@ -180,15 +180,27 @@ class ResetPasswordForm(PasswordChoiceMixin, forms.Form):
 class SettingsForm(forms.ModelForm):
     class Meta:
         model = SystemSettings
-        fields = ["school_name", "allow_registration", "registration_code", "teachers_can_rename"]
+        fields = [
+            "school_name",
+            "network_name",
+            "allow_registration",
+            "registration_code",
+            "teachers_can_rename",
+        ]
         labels = {
             "school_name": _("School name"),
+            "network_name": _("Wi-Fi network name"),
             "allow_registration": _("Let teachers register themselves"),
             "registration_code": _("Invite code"),
             "teachers_can_rename": _("Let teachers correct names on results"),
         }
         help_texts = {
             "school_name": _("Kept for later use, for example in printed sheets."),
+            "network_name": _(
+                "Shown to students next to the session link. Leave empty to show the network this "
+                "computer is connected to; fill it in when the computer is on a cable or the name "
+                "is not found."
+            ),
             "allow_registration": _(
                 "Off by default. When on, anyone who knows the invite code can create a "
                 "teacher account at the registration page."
@@ -204,6 +216,9 @@ class SettingsForm(forms.ModelForm):
 
     def clean_school_name(self):
         return self.cleaned_data["school_name"].strip()
+
+    def clean_network_name(self):
+        return self.cleaned_data["network_name"].strip()
 
     def clean_registration_code(self):
         return self.cleaned_data["registration_code"].strip()

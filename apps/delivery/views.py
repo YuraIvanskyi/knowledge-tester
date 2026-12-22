@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
+from apps.accounts.models import SystemSettings
 from apps.assessments import services as assessment_services
 from apps.assessments.models import Revision
 from apps.core import backup, lan
@@ -170,6 +171,10 @@ def session_share(request, pk: int):
         chosen = addresses[0] if addresses else ""
         base = lan.base_url(request)
     url = f"{base}/s/{sitting.code}/"
+    is_open = sitting.status == Sitting.Status.OPEN
+    network = ""
+    if is_open:  # the name an admin typed wins over the detected one
+        network = SystemSettings.load().network_name or lan.wifi_name(chosen)
     stats = services.session_stats(sitting)
     context = {
         "sitting": sitting,
@@ -178,7 +183,8 @@ def session_share(request, pk: int):
         "addresses": addresses if len(addresses) > 1 else [],
         "chosen_ip": chosen,
         "stats": stats,
-        "is_open": sitting.status == Sitting.Status.OPEN,
+        "is_open": is_open,
+        "network": network,
         "group_info": roster.group_summary(sitting) if sitting.group_id else None,
         "present": request.GET.get("present") == "1",
         # Attempts finished before this page was drawn: share.js never announces those.
